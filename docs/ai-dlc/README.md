@@ -57,3 +57,4 @@ Recorded as each bolt completes, from 2026-11-27. The changes between the table 
 | Settings layout | Overview with tiers, tier cards, and a full-window writing guide with Edit, Split and Preview | [settings-layout](https://github.com/senthilsweb/cardpress/tree/main/openspec/changes/2027-01-09-settings-layout) |
 | Settings layout | Users, brands, keys and the security log as tables that fit a phone | [settings-layout](https://github.com/senthilsweb/cardpress/tree/main/openspec/changes/2027-01-09-settings-layout) |
 | Settings layout | Browser check of every settings page, and the guides | [settings-layout](https://github.com/senthilsweb/cardpress/tree/main/openspec/changes/2027-01-09-settings-layout) |
+| Settings layout | An optional brand logo, kept in the brand's record | [settings-layout](https://github.com/senthilsweb/cardpress/tree/main/openspec/changes/2027-01-09-settings-layout) |

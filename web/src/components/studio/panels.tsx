@@ -6,6 +6,7 @@ import {
 import type { Design, LayoutId, MarkKind, Palette, Profile } from "@/lib/types";
 import { bgById, categoryOf } from "@/card/backgrounds";
 import { BackgroundPicker } from "./BackgroundPicker";
+import { LogoField, logoPatch } from "./LogoField";
 import { LAYOUTS } from "@/card/Card";
 import { Ornament, ornamentOf, ornamentsFor } from "@/card/ornaments";
 import { DEFAULT_SHADE, fillsCard, washesArt } from "@/card/shade";
@@ -341,6 +342,7 @@ export function ProfilePanel(props: {
       </Section>
 
       <Section title="Logo">
+        <LogoField value={pr.logoImage} brand={pr.id} onChange={(v) => up(logoPatch(v, pr.mark))} />
         <div className="grid grid-cols-2 gap-2">
           <TextField id="ltext" label="Logo text" value={pr.logoText} onChange={(v) => up({ logoText: v })} />
           <TextField id="lsub" label="Small line" value={pr.logoSub} onChange={(v) => up({ logoSub: v })} />
@@ -362,9 +364,6 @@ export function ProfilePanel(props: {
             </SelectContent>
           </Select>
         </Field>
-        {pr.mark === "image" && (
-          <ImageField label="Logo image" hint="PNG or SVG with transparent background works best." values={pr.logoImage ? [pr.logoImage] : []} onChange={(v) => up({ logoImage: v[0] })} maxPx={600} keepPng brand={pr.id} />
-        )}
         <ImageField label="Headshot" hint="For the Headshot layout and feed preview." values={pr.headshot ? [pr.headshot] : []} onChange={(v) => up({ headshot: v[0] })} maxPx={800} brand={pr.id} />
       </Section>
 

@@ -20,5 +20,8 @@
 ## Bolt 5: checks and docs
 - [x] Browser checks with screenshots at desktop and phone width; user guide, data model
 
+## Bolt 6: logo
+- [x] An optional logo upload on New brand and Brand look, kept in the brand's record as base64 (at most 400,000 characters as the app makes it; the server refuses over 1 MB or another type); tests, browser check
+
 ## Release
 - [ ] Deploy (ask first)

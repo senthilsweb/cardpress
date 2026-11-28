@@ -13,7 +13,7 @@ try {
   page.on("console", (m) => { if (m.type() === "error") problems.push(`console: ${m.text()}`); });
   const box = page.getByRole("dialog", { name: "Settings" });
   const open = async (id) => {
-    await page.goto(`${BASE}/settings/${id}/`);
+    await page.goto(`${BASE}/settings/${id}${id.includes("?") ? "" : "/"}`);
     await box.waitFor();
     await page.waitForLoadState("networkidle");
     await page.getByText("Loading…").waitFor({ state: "detached" }).catch(() => problems.push(`${id}: still loading`));
@@ -57,6 +57,28 @@ try {
   await page.getByText("Copy the key now").waitFor();
   await page.screenshot({ path: `${out}/settings-api-keys-new.png` });
   await page.getByRole("button", { name: "Copy", exact: true }).click().catch(() => undefined);
+
+  // a logo is added with a new brand, kept in its record as base64, and can be removed
+  await open("brands");
+  await page.getByRole("button", { name: "New brand" }).click();
+  await page.getByLabel(/Brand name/).fill("Logo Brand");
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAHElEQVR42mNkaPhfz0ABYBw1YNSAUQNGDRguBgBY9R/x3S3pHQAAAABJRU5ErkJggg==", "base64");
+  await page.getByLabel("Upload: Logo image").setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: png });
+  await page.getByRole("img", { name: "The logo" }).waitFor();
+  await page.screenshot({ path: `${out}/settings-new-brand-logo.png` });
+  await page.getByRole("button", { name: "Create brand" }).click();
+  await page.getByText("Brand created").waitFor();
+  const made = async () => (await api("GET", "/state")).profiles.find((p) => p.name === "Logo Brand");
+  let logo = await made();
+  if (!logo?.logoImage?.startsWith("data:image/png;base64,") || logo.mark !== "image") problems.push(`the new brand's logo: ${logo?.mark} ${logo?.logoImage?.slice(0, 30)}`);
+  await open(`brands/?look=${logo.id}`);
+  await page.getByRole("img", { name: "The logo" }).waitFor();
+  await page.screenshot({ path: `${out}/settings-look-logo.png` });
+  await page.getByRole("button", { name: "Remove", exact: true }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByText("Brand saved").waitFor();
+  logo = await made();
+  if (logo.logoImage || logo.mark !== "diamond") problems.push(`the logo was not removed: ${logo.mark}`);
 
   await open("brands");
   await page.getByRole("button", { name: "Actions for Second Brand" }).click();

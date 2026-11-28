@@ -11,6 +11,7 @@ import { Pane } from "@/components/ui/pane";
 import { useUnsaved } from "@/components/settings/guard";
 import { attempt, FormSection } from "@/components/settings/form";
 import { DetailsFields } from "@/components/settings/BrandDetails";
+import { LogoField, logoPatch } from "@/components/studio/LogoField";
 import { detailsProblem, EMPTY_DETAILS, KIND_LABEL, sameDetails, type BrandDetails } from "@/lib/brandDetails";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,6 +35,7 @@ export function NewBrand({ onClose, brands, current, source, onCreate }: {
 }) {
   const [details, setDetails] = useState<BrandDetails>(EMPTY_DETAILS);
   const [website, setWebsite] = useState("");
+  const [logo, setLogo] = useState<string | undefined>(undefined);
   const [name, setName] = useState("");
   const [handle, setHandle] = useState("");
   const [copy, setCopy] = useState(false);
@@ -50,12 +52,13 @@ export function NewBrand({ onClose, brands, current, source, onCreate }: {
 
   const problem = brandProblem(name, brands);
   const wrong = detailsProblem(details);
-  useUnsaved(!busy && (name !== first.name || handle !== first.handle || filled || website !== ""));
+  useUnsaved(!busy && (name !== first.name || handle !== first.handle || filled || website !== "" || !!logo));
   const submit = async () => {
     if (problem || wrong || busy) return;
     setBusy(true); setError(null);
     const built = buildBrand({ name, handle, from: copy ? from : undefined }, brands.map((b) => b.id));
-    const failed = await attempt(() => onCreate(website.trim() ? { ...built, website: website.trim() } : built, copy ? from : undefined, filled ? details : undefined), "Brand created", "Brand not created");
+    const made = { ...built, ...(website.trim() ? { website: website.trim() } : {}), ...(logo ? logoPatch(logo, built.mark) : {}) };
+    const failed = await attempt(() => onCreate(made, copy ? from : undefined, filled ? details : undefined), "Brand created", "Brand not created");
     if (failed) { setError(failed); setBusy(false); }
   };
 
@@ -80,6 +83,7 @@ export function NewBrand({ onClose, brands, current, source, onCreate }: {
           <Label htmlFor="nb-handle">Handle (optional)</Label>
           <Input id="nb-handle" value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="@yourbrand" autoComplete="off" />
         </div>
+        <LogoField value={logo} onChange={setLogo} />
         </FormSection>
         <FormSection title="Start from">
           <RadioGroup aria-label="Start from" value={String(copy)} onValueChange={(v) => setCopy(v === "true")}>

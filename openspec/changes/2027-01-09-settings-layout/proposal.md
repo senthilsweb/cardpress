@@ -20,6 +20,11 @@ with an editor that can show the preview beside it or instead of it.
 | Writing guides | Fills the window. A kind without a guide of its own shows the default text, ready to change. Edit, Split and Preview views |
 | Default guides | Table `assistant_guide_defaults`: the agents' house style without its editing notes. The manifest's own is shown only where the table has none |
 
+## Logo
+Asked for after the first look: an optional logo upload on New brand and Brand look. It is made at most 400 pixels on
+its long side and kept as a base64 PNG in the brand's record (`profiles.data`, `logoImage`). A library picture chosen
+earlier stays as it is.
+
 ## Buttons
 | Colour | Meaning |
 |---|---|

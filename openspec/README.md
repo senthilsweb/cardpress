@@ -10,6 +10,8 @@ writing guides and a budget per brand) and [`2027-01-07-sign-in-cache`](changes/
 [`2027-01-08-plans-and-payments`](changes/2027-01-08-plans-and-payments/proposal.md) is a sketch for discussion.
 [`2027-01-09-settings-layout`](changes/2027-01-09-settings-layout/proposal.md) (one layout for every settings page) is
 built and waits for its release.
+[`2027-01-10-writing-contracts`](changes/2027-01-10-writing-contracts/proposal.md) (request and reply schemas for the
+writers) waits for a go-ahead.
 
 The owner also has issues from basic testing to report, for a bug fix bolt.
 
@@ -82,6 +84,7 @@ The owner also has issues from basic testing to report, for a bug fix bolt.
 | [`2027-01-06-brand-assistant-settings`](changes/2027-01-06-brand-assistant-settings/proposal.md) | Assistant settings for each brand: tier, checks, writing guides and a budget | `v0.6.1`; agents applied | paid checks |
 | [`2027-01-07-sign-in-cache`](changes/2027-01-07-sign-in-cache/proposal.md) | Sign-in kept in memory, and the prompt cache measured | `v0.6.1` | cached share on a real session |
 | [`2027-01-09-settings-layout`](changes/2027-01-09-settings-layout/proposal.md) | One layout for the settings, tier and default-guide master data | Built, not released | release |
+| [`2027-01-10-writing-contracts`](changes/2027-01-10-writing-contracts/proposal.md) | A strict schema for each request and reply of the writers | Proposed | go-ahead |
 | [`2027-01-08-plans-and-payments`](changes/2027-01-08-plans-and-payments/proposal.md) | Plans and payments | Sketch for discussion | |
 
 ## Open tasks
