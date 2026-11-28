@@ -39,8 +39,8 @@ type BrandAssistantView struct {
 	Settings BrandAssistant `json:"settings"`
 	Defaults BrandAssistant `json:"defaults"`
 	// Saved is false for a brand on the defaults.
-	Saved bool         `json:"saved"`
-	Tiers []agent.Tier `json:"tiers"`
+	Saved bool       `json:"saved"`
+	Tiers []TierInfo `json:"tiers"`
 	// TierGone names a saved tier the assistant no longer offers; the first tier is used in its place.
 	TierGone string `json:"tierGone,omitempty"`
 	// Budget is where the brand's amount stands this month.
@@ -115,11 +115,14 @@ func (c *Chat) assistantFor(ctx context.Context, profileID string) (s BrandAssis
 
 // BrandAssistant returns a brand's settings, for someone who may see the brand.
 func (c *Chat) BrandAssistant(ctx context.Context, profileID string) (BrandAssistantView, error) {
-	v := BrandAssistantView{Defaults: c.assistantDefaults(), Tiers: c.Tiers()}
+	v := BrandAssistantView{Defaults: c.assistantDefaults()}
 	if err := brandVisible(ctx, c.db, profileID); err != nil {
 		return v, err
 	}
 	var err error
+	if v.Tiers, err = c.TierList(ctx); err != nil {
+		return v, err
+	}
 	if v.Settings, v.Saved, v.TierGone, err = c.assistantFor(ctx, profileID); err != nil {
 		return v, err
 	}

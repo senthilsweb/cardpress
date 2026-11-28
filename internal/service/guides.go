@@ -30,8 +30,8 @@ type Guide struct {
 	Version   int    `json:"version"`
 	UpdatedAt string `json:"updatedAt,omitempty"`
 	UpdatedBy string `json:"updatedBy,omitempty"`
-	// Ours is our house style, which the brand's guide replaces; Fixed the rules that stay. Empty when the assistant
-	// does not say.
+	// Ours is the default guide, which the brand's guide replaces: the assistant's own, or the one in the database. Fixed
+	// are the rules that stay, empty when the assistant does not say.
 	Ours  string `json:"ours,omitempty"`
 	Fixed string `json:"fixed,omitempty"`
 }
@@ -42,6 +42,8 @@ type GuidesView struct {
 	MaxChars int     `json:"maxChars"`
 	// Checked says a saved guide is also read by a model, which may refuse it.
 	Checked bool `json:"checked"`
+	// Followed says the assistant's writers read a brand's guide; older agents do not.
+	Followed bool `json:"followed"`
 }
 
 // GuideVersion is one saved version.
@@ -127,12 +129,18 @@ func (c *Chat) Guides(ctx context.Context, profileID string) (GuidesView, error)
 	if g, ok := c.agent.(agent.Guided); ok {
 		bases = g.GuideBases()
 	}
+	v.Followed = len(bases) > 0
 	for _, kind := range GuideKinds {
 		g, err := currentGuide(ctx, c.db, profileID, kind)
 		if err != nil {
 			return v, err
 		}
 		g.Ours, g.Fixed = bases[kind].Ours, bases[kind].Fixed
+		if g.Ours == "" {
+			if g.Ours, err = c.guideDefault(ctx, kind); err != nil {
+				return v, err
+			}
+		}
 		v.Guides = append(v.Guides, g)
 	}
 	return v, nil
