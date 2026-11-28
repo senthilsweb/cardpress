@@ -1,7 +1,8 @@
 # A schema for each request and reply of the writers
 
 **Status:** asked for by the owner on 2026-11-28; proposed, and updated the same day with the owner's correction (the job goes from CardPress to the coordinator).
-Waiting for a go-ahead to build. Nothing built.
+Go-ahead given the same day; being built. Decided: the save holds structure and hard limits, and the writing standard
+stays with the grader.
 
 ## Asked for
 A schema of its own for posts, articles and greetings, for both what a writer is asked and what it answers, and the
@@ -55,10 +56,9 @@ People who write a guide see no schema field. A guide covers audience, voice, st
 limits, so the guide editor shows them in plain words beside it (for example "Posts: 600 to 1,300 characters, 3 to 5
 hashtags"). Today a guide that asks for another length conflicts with the grader without saying so.
 
-## To decide
-Whether the writing standard (for example a post of 600 to 1,300 characters) is also refused by the save, or stays with
-the grader. Proposed: it stays with the grader, since a short post may be asked for. The save holds structure and hard
-limits.
+## Decided
+The writing standard (for example a post of 600 to 1,300 characters) stays with the grader, since a short post may be
+asked for. The save holds structure and hard limits (owner, 2026-11-28).
 
 ## To work out while building
 - How the card headline and the other options, which the coordinator places on the card today, get there from a save.
