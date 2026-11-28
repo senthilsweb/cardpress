@@ -18,7 +18,7 @@ import (
 // ManifestVersion is the contract version this adapter speaks. Version 5 is still accepted, so that the server and the
 // agents can be deployed one after the other.
 const (
-	ManifestVersion = 7
+	ManifestVersion = 8
 	oldestManifest  = 5
 	// schemaFrom is the first version that must carry the content schema.
 	schemaFrom = 6
@@ -73,6 +73,9 @@ type GuideBase struct {
 }
 
 var tierID = regexp.MustCompile(`^[a-z][a-z0-9-]{0,31}$`)
+
+// contractsFrom is the first manifest whose agents work to the writing contracts.
+const contractsFrom = 8
 
 // tiers are the manifest's tiers; one made from agent_id when it lists none.
 func (m Manifest) tiers() []Tier {

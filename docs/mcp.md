@@ -7,7 +7,7 @@ CardPress can be used by an AI agent through the [Model Context Protocol](https:
 | Tool | What it does | Changes anything? |
 |---|---|---|
 | `list_profiles` | Profile ids, names, handles (no images) | No |
-| `list_drafts`, `get_draft` | Read your drafts as plain text, with their revision (`get_draft` returns the text as `body`) | No |
+| `list_drafts`, `get_draft` | Read your drafts as plain text, with their revision (`get_draft` returns the text as `body`, and `writingRequest`, the job the studio's chat sent for it) | No |
 | `list_jobs`, `get_job` | Read publishing jobs: status, time, error, LinkedIn link | No |
 | `list_design_presets` | The layouts, backgrounds, image sizes and your saved colour sets. Read-only: you choose the design, not the agent. | No |
 | `fetch_source` | Fetch a **public** web page and return its text, marked untrusted. Private and local addresses are refused ([how](chat.md#reading-a-web-address-safely)). | No |
@@ -20,6 +20,7 @@ CardPress can be used by an AI agent through the [Model Context Protocol](https:
 | `update_card_text` | Change the words on a card: eyebrow, headline, subtitle, the two footers, tag, quote author, stat | Yes, those words |
 | `create_draft` | An empty post or article with the brand's starting card | Adds a draft |
 | `update_draft` | Change the named fields of a draft: text, title, summary, page address, hashtags, alt text, bold and italic, audience and topic. Replacing the text needs the revision that was read | Yes |
+| `save_post`, `save_article`, `save_greeting` | Save a whole piece of writing to its draft. The input is that kind's [reply schema](https://github.com/senthilsweb/cardpress/tree/main/internal/content/writing): a required field missing, a field it does not list or a value over a limit is refused with the reason | Yes |
 | `set_attachment` | Send a post with its card, or with a video at a public address | Yes |
 | `list_connections` | Which networks are connected. No credential values; posting is not available | No |
 | `list_memories`, `save_memory`, `delete_memory` | Notes about a brand, up to 50 of 2,000 characters | The notes only |

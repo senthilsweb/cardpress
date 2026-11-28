@@ -65,6 +65,9 @@ func (c *Client) CreateSessionOn(ctx context.Context, tier string) (string, erro
 	return c.api.newSession(ctx, "CardPress conversation", t.AgentID, t.AgentVersion)
 }
 
+// Contracts says the manifest's agents work to the writing contracts.
+func (c *Client) Contracts() bool { return c.m.Version >= contractsFrom }
+
 // Tiers are the sets of agents the manifest offers, the default first.
 func (c *Client) Tiers() []agent.Tier {
 	var out []agent.Tier

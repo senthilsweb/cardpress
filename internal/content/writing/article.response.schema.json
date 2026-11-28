@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CardPress article response",
+  "type": "object",
+  "properties": {
+    "draftId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "titleOptions": {
+      "maxItems": 5,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "body": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100000
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "altText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "headline": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "headlineOptions": {
+      "maxItems": 5,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400
+      }
+    },
+    "topic": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    }
+  },
+  "required": [
+    "draftId",
+    "revision",
+    "title",
+    "body",
+    "summary",
+    "altText",
+    "headline",
+    "note"
+  ],
+  "additionalProperties": false
+}

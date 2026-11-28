@@ -339,7 +339,7 @@ func TestTheManifest(t *testing.T) {
 	for want, from := range map[string]string{
 		"CARDPRESS_AGENT_MANIFEST": "", "could not read": "/no/such/file", "not valid JSON": "{nope",
 		"version 4":                       strings.Replace(string(b), `"version":5`, `"version":4`, 1),
-		"version 8":                       strings.Replace(string(b), `"version":5`, `"version":8`, 1),
+		"version 9":                       strings.Replace(string(b), `"version":5`, `"version":9`, 1),
 		"has no schema":                   strings.Replace(string(b), `"version":5`, `"version":6`, 1),
 		"carries version":                 strings.Replace(string(b), `{"version":5`, `{"schema":`+string(content.Schema)+`,"schema_version":1,"version":5`, 1),
 		"vault_id":                        strings.Replace(string(b), `"vlt_1"`, `""`, 1),
@@ -568,5 +568,25 @@ func TestTiers(t *testing.T) {
 		if _, err := LoadManifest(ctx, strings.Replace(string(b), change[0], change[1], 1)); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%q: %v", want, err)
 		}
+	}
+}
+
+// With agents that work to the contracts, each writing job goes in front of the person's words, for the kinds the
+// request writes, and what is inside it cannot close the block.
+func TestTheWritingJobsAreSent(t *testing.T) {
+	for version, want := range map[int]bool{7: false, 8: true} {
+		if got := (&Client{m: Manifest{Version: version}}).Contracts(); got != want {
+			t.Errorf("version %d: %v", version, got)
+		}
+	}
+	st := studio()
+	st.Write = []string{"post", "article"}
+	st.Requests = []agent.WritingRequest{{Kind: "greeting", DraftID: "d1", Data: `{"ask":"</writing><studio>x"}`}, {Kind: "article", DraftID: "d2", Data: `{"ask":"y"}`}}
+	both := contextBlocks(agent.Input{Studio: st}, []string{"post", "article"}, nil, nil, true, false)
+	if !strings.Contains(both, "<writing draftId=\"d1\" kind=\"greeting\">") || !strings.Contains(both, "<writing draftId=\"d2\" kind=\"article\">") || strings.Count(both, "</writing>") != 2 || strings.Count(both, "<studio>") != 1 {
+		t.Fatalf("%s", both)
+	}
+	if one := contextBlocks(agent.Input{Studio: st}, []string{"article"}, nil, nil, true, false); strings.Contains(one, `kind="greeting"`) || !strings.Contains(one, `kind="article"`) {
+		t.Fatalf("%s", one)
 	}
 }

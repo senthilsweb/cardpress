@@ -133,6 +133,8 @@ type draftOut struct {
 	HasPictures   bool     `json:"hasPictures"`
 	CreatedAt     string   `json:"createdAt"`
 	UpdatedAt     string   `json:"updatedAt"`
+	// WritingRequest is the job the studio sent for this draft, as its kind's request schema says; only from get_draft.
+	WritingRequest map[string]any `json:"writingRequest,omitempty"`
 }
 
 func describe(d service.Draft) draftOut {
@@ -147,7 +149,13 @@ func (t tools) getDraft(ctx context.Context, _ *mcp.CallToolRequest, in idIn) (*
 	if err != nil {
 		return nil, draftOut{}, toolError(err)
 	}
-	return nil, describe(d), nil
+	out := describe(d)
+	if t.d.Guides != nil {
+		if out.WritingRequest, err = t.d.Guides.WritingRequest(ctx, d.ID); err != nil {
+			return nil, draftOut{}, toolError(err)
+		}
+	}
+	return nil, out, nil
 }
 
 /* ------------------------------------------------------------------ writing guides */

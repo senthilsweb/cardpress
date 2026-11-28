@@ -16,6 +16,7 @@ try {
   if (!(await text.inputValue()).startsWith("# Writing guide for LinkedIn posts")) problems.push("the default guide is not shown");
   if (await preview.count()) problems.push("the preview is open to begin with");
   if (await save.isEnabled()) problems.push("the untouched default can be saved");
+  await page.getByLabel("Limits").filter({ hasText: "600 to 1,300 characters" }).waitFor();
   await page.screenshot({ path: `${out}/guides-default.png` });
   await page.getByRole("radio", { name: "Preview" }).click();
   await preview.getByRole("heading", { name: "Voice" }).waitFor();

@@ -1,3 +1,4 @@
+import { toggleWrite, writeChoices } from "./chat";
 import { describe, expect, it } from "vitest";
 import { docFromAgentText, parseHashtagList } from "./chat";
 import { serializeForLinkedIn } from "./linkedin";
@@ -44,5 +45,18 @@ describe("parseHashtagList", () => {
   it("splits on spaces and commas, strips #, drops junk and repeats", () => {
     expect(parseHashtagList("#Go, data  #AI go, !!, #Data_Eng")).toEqual(["Go", "data", "AI", "Data_Eng"]);
     expect(parseHashtagList("")).toEqual([]);
+  });
+});
+
+describe("what is ticked to be written", () => {
+  it("offers a greeting only where the assistant takes it", () => {
+    expect(writeChoices()).toEqual(["post", "article"]);
+    expect(writeChoices(true)).toEqual(["post", "article", "greeting"]);
+  });
+  it("keeps a greeting and a post apart, and leaves the article alone", () => {
+    expect(toggleWrite(["post", "article"], "greeting")).toEqual(["article", "greeting"]);
+    expect(toggleWrite(["article", "greeting"], "post")).toEqual(["article", "post"]);
+    expect(toggleWrite(["greeting"], "greeting")).toEqual([]);
+    expect(toggleWrite(["post"], "article")).toEqual(["post", "article"]);
   });
 });

@@ -76,6 +76,12 @@ type Tiered interface {
 	CreateSessionOn(ctx context.Context, tier string) (string, error)
 }
 
+// Contracted is an assistant whose agents work to the writing contracts: it is sent a request for each item it is to
+// write, its writers save with a tool held to the reply's schema, and "greeting" may be ticked.
+type Contracted interface {
+	Contracts() bool
+}
+
 // ErrSessionGone is an agent saying it no longer has the session it was asked to continue.
 var ErrSessionGone = errors.New("the session cannot be continued")
 
@@ -130,9 +136,18 @@ type Studio struct {
 	Guides map[string]string
 	// Unchecked are first drafts that are not graded, because the brand's checks are off.
 	Unchecked []string
-	Cards     []Card   // items the assistant has not seen yet
-	Changes   []Change // what the person changed since it last saw an item
-	Notes     []string // the brand's notes as "key: content", for a session's first message
+	// Requests are the writing jobs of this message, for an assistant that works to the contracts.
+	Requests []WritingRequest
+	Cards    []Card   // items the assistant has not seen yet
+	Changes  []Change // what the person changed since it last saw an item
+	Notes    []string // the brand's notes as "key: content", for a session's first message
+}
+
+// WritingRequest is one writing job; Data is JSON that fits the kind's request schema.
+type WritingRequest struct {
+	Kind    string // post, article or greeting
+	DraftID string
+	Data    string
 }
 
 // Card is a draft's card as the assistant first sees it; Design is JSON with pictures as present or absent.

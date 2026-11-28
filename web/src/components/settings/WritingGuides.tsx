@@ -91,6 +91,11 @@ export function WritingGuides({ profileId }: { profileId: string }) {
         {guide.fixed && <Button type="button" size="sm" variant="outline" onClick={() => setRules(true)}><ShieldCheck /> Fixed rules</Button>}
         <Button type="button" size="sm" variant="outline" disabled={!guide.version} onClick={() => void openHistory()}><History /> History</Button>
       </div>
+      {!!guide.limits?.length && (
+        <p aria-label="Limits" className="mb-3 shrink-0 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+          <span className="font-medium text-foreground">These always apply: </span>{guide.limits.join(" · ")}.
+        </p>
+      )}
       <div className={cn("grid min-h-72 flex-1 auto-rows-fr gap-3", view === "split" && "lg:grid-cols-2")}>
         {view !== "preview" && (
           <Textarea aria-label="Your guide (Markdown)" className="h-full min-h-0 resize-none p-4 font-mono text-[13px] leading-relaxed" spellCheck value={text} onChange={(e) => type(e.target.value)}

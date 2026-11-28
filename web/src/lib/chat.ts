@@ -60,9 +60,20 @@ export interface ChatMessage {
 }
 export interface AgentInfo { name: string; ai: boolean; /** False on a server with no assistant set up. */ ready: boolean;
   /** The agents' and the content schema's versions, told to a signed-in person. */
-  version?: string; schemaVersion?: number }
+  version?: string; schemaVersion?: number; greeting?: boolean; }
+/** What may be ticked to be written. A greeting is written as the post. */
+export type WriteKind = DraftKind | "greeting";
+export const WRITE_LABELS: Record<WriteKind, string> = { post: "Post", article: "Article", greeting: "Greeting" };
+/** The choices on offer: Greeting only with an assistant that takes it. */
+export const writeChoices = (greeting?: boolean): WriteKind[] => (greeting ? ["post", "article", "greeting"] : ["post", "article"]);
+/** Tick or untick one. A greeting and a post are the same item, so ticking one unticks the other. */
+export function toggleWrite(write: WriteKind[], k: WriteKind): WriteKind[] {
+  if (write.includes(k)) return write.filter((x) => x !== k);
+  const other = k === "post" ? "greeting" : k === "greeting" ? "post" : undefined;
+  return [...write.filter((x) => x !== other), k];
+}
 /** What goes with a message besides its words. */
-export interface ChatRequest { write: DraftKind[]; viewing?: DraftKind }
+export interface ChatRequest { write: WriteKind[]; viewing?: DraftKind }
 
 export interface Conversation {
   id: string;

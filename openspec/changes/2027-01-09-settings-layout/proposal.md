@@ -1,6 +1,6 @@
 # Settings that look and work alike
 
-**Status:** asked for by the owner on 2026-11-28; built, not released.
+**Status:** asked for by the owner on 2026-11-28; built; released in v0.7.0 on 2026-11-28.
 
 ## Asked for
 The assistant's settings are hard to use. Group them under "AI Assistant"; give every settings page one clean, shadcn
