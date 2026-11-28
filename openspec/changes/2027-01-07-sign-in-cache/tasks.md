@@ -13,4 +13,4 @@
 - [ ] See the share on a real session (it comes with the next paid check)
 
 ## Release
-- [ ] Deploy (ask first)
+- [x] Deploy: v0.6.1, 2026-11-28 17:24 UTC
