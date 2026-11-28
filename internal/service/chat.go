@@ -50,6 +50,8 @@ type AgentInfo struct {
 	// Version and SchemaVersion are the agents' own, where the assistant says them (see AgentDetails).
 	Version       string `json:"version,omitempty"`
 	SchemaVersion int    `json:"schemaVersion,omitempty"`
+	// Greeting says "greeting" may be ticked in the chat.
+	Greeting bool `json:"greeting,omitempty"`
 }
 
 // ChatMessage is one turn.
@@ -165,7 +167,7 @@ func NewChat(db *sql.DB, a agent.Client, f SourceFetcher) *Chat {
 
 // Agent describes what answers.
 func (c *Chat) Agent() AgentInfo {
-	return AgentInfo{Name: c.agent.Name(), AI: c.agent.IsAI(), Ready: c.agent.Ready()}
+	return AgentInfo{Name: c.agent.Name(), AI: c.agent.IsAI(), Ready: c.agent.Ready(), Greeting: c.contracted()}
 }
 
 // AgentDetails is Agent with the versions of what answers, when it has them.
@@ -425,6 +427,9 @@ func (c *Chat) Delete(ctx context.Context, id string) error {
 			return err
 		}
 	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM writing_requests WHERE conversation_id = ?`, id); err != nil {
+		return err
+	}
 	res, err := tx.ExecContext(ctx, `DELETE FROM conversations WHERE id = ?`, id)
 	if err != nil {
 		return err
@@ -547,6 +552,10 @@ func (c *Chat) SendWith(ctx context.Context, id, content string, req ChatRequest
 		return err
 	}
 	var studio *agent.Studio
+	req.ask = content
+	for _, s := range sources {
+		req.sources = append(req.sources, s.Title)
+	}
 	if c.Studio != nil {
 		if studio, err = c.prepare(ctx, conv, req); err != nil {
 			return err

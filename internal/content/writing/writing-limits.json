@@ -1,0 +1,19 @@
+{
+  "post": [
+    "Text: 600 to 1,300 characters, never over 3,000",
+    "Hashtags: 3 to 5",
+    "Card headline: 3 to 9 words"
+  ],
+  "article": [
+    "Text: 600 to 1,500 words",
+    "Title: 4 to 18 words",
+    "Summary: at most 160 characters",
+    "Card headline: 3 to 9 words"
+  ],
+  "greeting": [
+    "Text: at most 400 characters",
+    "Hashtags: at most 5",
+    "Card headline: 1 to 6 words",
+    "Line under it: at most 160 characters"
+  ]
+}

@@ -9,6 +9,8 @@ export interface Guide {
   ours?: string;
   /** The rules that always apply. */
   fixed?: string;
+  /** The lengths that apply whatever the guide says, in plain words. */
+  limits?: string[];
 }
 export interface GuidesView { guides: Guide[]; maxChars: number; checked: boolean; followed: boolean }
 export interface GuideVersion { version: number; body: string; createdAt: string; createdBy?: string }

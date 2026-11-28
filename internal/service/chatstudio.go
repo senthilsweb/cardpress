@@ -30,8 +30,11 @@ type ChatStudio interface {
 
 // ChatRequest is what comes with a message besides its words.
 type ChatRequest struct {
-	Write   []string // the kinds the person ticked: "post", "article"
+	Write   []string // the kinds the person ticked: "post", "article", "greeting"
 	Viewing string   // the item on screen: "post" or "article"
+
+	ask     string   // the person's words, once they are settled
+	sources []string // the titles of what there is to write from
 }
 
 // mayAsk refuses, before anything is saved, a request the assistant's key could not carry out.
@@ -144,10 +147,11 @@ func changedSince(was, now sight) []string {
 	return out
 }
 
+// kinds are the items to be written for what was ticked: a greeting is written as the post.
 func kinds(list []string) []string {
 	var out []string
 	for _, k := range []string{KindPost, KindArticle} { // always the post first
-		if slices.Contains(list, k) {
+		if slices.Contains(list, k) || (k == KindPost && greetingTicked(list)) {
 			out = append(out, k)
 		}
 	}
@@ -224,8 +228,11 @@ func (c *Chat) prepare(ctx context.Context, conv Conversation, req ChatRequest) 
 	for _, kind := range st.Grade {
 		// a post may turn out to be a greeting, so the grader of a post is told both
 		kinds := []string{kind}
-		if kind == "post" {
-			kinds = append(kinds, "greeting")
+		if kind == KindPost {
+			kinds = append(kinds, KindGreeting)
+			if greetingTicked(req.Write) { // asked for as a greeting: only that guide applies
+				kinds = []string{KindGreeting}
+			}
 		}
 		for _, k := range kinds {
 			body, err := c.WritingGuide(ctx, conv.ProfileID, k)
@@ -239,6 +246,11 @@ func (c *Chat) prepare(ctx context.Context, conv Conversation, req ChatRequest) 
 				st.Guides = map[string]string{}
 			}
 			st.Guides[k] = body
+		}
+	}
+	if c.contracted() {
+		if err := c.requests(ctx, st, req, greetingTicked(req.Write)); err != nil {
+			return nil, err
 		}
 	}
 	seen := map[string]sight{}

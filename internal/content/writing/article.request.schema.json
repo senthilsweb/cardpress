@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CardPress article request",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "article"
+    },
+    "draftId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "conversationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ask": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20000
+    },
+    "firstDraft": {
+      "type": "boolean"
+    },
+    "sources": {
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 300
+      }
+    },
+    "audience": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "topic": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "reviewNotes": {
+      "type": "string",
+      "maxLength": 2000
+    }
+  },
+  "required": [
+    "kind",
+    "draftId",
+    "conversationId",
+    "ask",
+    "firstDraft",
+    "sources"
+  ],
+  "additionalProperties": false
+}

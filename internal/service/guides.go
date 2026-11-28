@@ -12,6 +12,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/senthilsweb/cardpress/internal/agent"
+	"github.com/senthilsweb/cardpress/internal/content"
 )
 
 const (
@@ -34,6 +35,8 @@ type Guide struct {
 	// database has none. Fixed are the rules that stay, empty when the assistant does not say.
 	Ours  string `json:"ours,omitempty"`
 	Fixed string `json:"fixed,omitempty"`
+	// Limits are the lengths that apply whatever a guide says, in plain words.
+	Limits []string `json:"limits"`
 }
 
 // GuidesView is a brand's guides and the rules for saving one.
@@ -59,7 +62,7 @@ var (
 	// a link's address, inline or as a reference
 	linkTargets = regexp.MustCompile(`(?m)\]\(\s*([^)\s]*)|^\s{0,3}\[[^\]]*\]:\s*(\S+)`)
 	// the studio's tools: a guide says how to write, and has no business naming them
-	toolNames = regexp.MustCompile(`(?i)\b(get_draft|update_draft|create_draft|update_card_text|set_attachment|report_reply|offer_choices|publish_post|propose_content|get_proposal|save_memory|delete_memory|list_memories|fetch_source|get_design|list_drafts|list_profiles|list_connections|list_jobs|get_job|get_writing_guide|mcp__\w+)\b`)
+	toolNames = regexp.MustCompile(`(?i)\b(get_draft|update_draft|create_draft|update_card_text|set_attachment|report_reply|offer_choices|publish_post|propose_content|get_proposal|save_memory|delete_memory|list_memories|fetch_source|get_design|list_drafts|list_profiles|list_connections|list_jobs|get_job|get_writing_guide|save_post|save_article|save_greeting|mcp__\w+)\b`)
 )
 
 // cleanGuide tidies a guide and refuses what a writing guide never needs: HTML and anything shaped like the blocks the
@@ -136,6 +139,7 @@ func (c *Chat) Guides(ctx context.Context, profileID string) (GuidesView, error)
 			return v, err
 		}
 		g.Ours, g.Fixed = bases[kind].Ours, bases[kind].Fixed
+		g.Limits = append([]string{}, content.WritingLimits()[kind]...)
 		def, err := c.guideDefault(ctx, kind)
 		if err != nil {
 			return v, err

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { toggleWrite, writeChoices, WRITE_LABELS, type WriteKind } from "@/lib/chat";
 import { ChevronDown, Info, Loader2, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -142,10 +143,10 @@ export function ChatPanel({ chat, onApply, onShow, onVersion, draftId, viewing, 
   useEffect(() => setListing(false), [chat.current?.id]);
   const conv = chat.current;
   // what to write with the next message: a new conversation starts on what is on screen, later ones with nothing ticked
-  const [chosen, setChosen] = useState<DraftKind[] | null>(null);
+  const [chosen, setChosen] = useState<WriteKind[] | null>(null);
   useEffect(() => setChosen(null), [conv?.id]);
-  const write: DraftKind[] = chosen ?? (conv?.messages?.length ? [] : [viewing ?? "post"]);
-  const toggle = (k: DraftKind) => setChosen(write.includes(k) ? write.filter((x) => x !== k) : [...write, k]);
+  const write: WriteKind[] = chosen ?? (conv?.messages?.length ? [] : [viewing ?? "post"]);
+  const toggle = (k: WriteKind) => setChosen(toggleWrite(write, k));
 
   if (!chat.loaded) return <p className="flex items-center gap-2 px-4 py-4 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</p>;
   const off = chat.agent?.ready === false;
@@ -209,10 +210,10 @@ export function ChatPanel({ chat, onApply, onShow, onVersion, draftId, viewing, 
           disabled={off}
           ticks={off ? undefined : (
             <div className="flex gap-1" role="group" aria-label="What to write">
-              {(["post", "article"] as const).map((k) => (
+              {writeChoices(chat.agent?.greeting).map((k) => (
                 <button key={k} type="button" aria-pressed={write.includes(k)} onClick={() => toggle(k)}
                   className={cn("cursor-pointer rounded-md border px-2 py-0.5 text-[11.5px] font-medium", write.includes(k) ? "border-brand bg-accent text-brand" : "border-border text-muted-foreground hover:text-foreground")}>
-                  {k === "post" ? "Post" : "Article"}
+                  {WRITE_LABELS[k]}
                 </button>
               ))}
             </div>

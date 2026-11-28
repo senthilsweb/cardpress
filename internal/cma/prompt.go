@@ -9,13 +9,14 @@ package cma
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/senthilsweb/cardpress/internal/agent"
 )
 
 // blockNames are the tags only this server may write in front of a person's message.
-var blockNames = []string{"studio", "notes", "card", "changes", "history", "source"}
+var blockNames = []string{"studio", "writing", "notes", "card", "changes", "history", "source"}
 
 // escape stops text that came from elsewhere from closing a block or opening one.
 func escape(s string) string {
@@ -60,6 +61,16 @@ func contextBlocks(in agent.Input, write []string, sources []agent.Source, earli
 	}
 	fmt.Fprintf(&b, "<studio>\nprofileId: %s\nconversationId: %s\nviewing: %s\npost: %s\narticle: %s\nwrite: %s\n</studio>\n",
 		attr(st.ProfileID), attr(st.ConversationID), orNone(attr(st.Viewing)), orNone(attr(st.PostID)), orNone(attr(st.ArticleID)), what)
+	// the writing jobs of the kinds this request writes; the writer reads the same from the studio
+	for _, w := range st.Requests {
+		item := "post"
+		if w.Kind == "article" {
+			item = "article"
+		}
+		if slices.Contains(write, item) {
+			fmt.Fprintf(&b, "<writing draftId=\"%s\" kind=\"%s\">\n%s\n</writing>\n", attr(w.DraftID), attr(w.Kind), escape(w.Data))
+		}
+	}
 	if withNotes && len(st.Notes) > 0 {
 		b.WriteString("<notes>\n")
 		for _, n := range st.Notes {

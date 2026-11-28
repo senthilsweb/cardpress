@@ -1,7 +1,7 @@
 # A schema for each request and reply of the writers
 
 **Status:** asked for by the owner on 2026-11-28; proposed, and updated the same day with the owner's correction (the job goes from CardPress to the coordinator).
-Go-ahead given the same day; being built. Decided: the save holds structure and hard limits, and the writing standard
+Go-ahead given the same day; built, not released. Decided: the save holds structure and hard limits, and the writing standard
 stays with the grader.
 
 ## Asked for
@@ -60,9 +60,11 @@ hashtags"). Today a guide that asks for another length conflicts with the grader
 The writing standard (for example a post of 600 to 1,300 characters) stays with the grader, since a short post may be
 asked for. The save holds structure and hard limits (owner, 2026-11-28).
 
-## To work out while building
-- How the card headline and the other options, which the coordinator places on the card today, get there from a save.
-- What a save does for a revision that changes only part of the writing.
+## Settled while building
+- The headline and the other options are not drawn on the card by a save. The writer reports them and the coordinator
+  places them, as before.
+- A reply is the whole piece, so a revision sends every required field again.
+- A save accepts a greeting for any post draft: the coordinator may recognise a greeting the person ticked as a post.
 
 ## Cost
 No tool call is added to hand over the job.

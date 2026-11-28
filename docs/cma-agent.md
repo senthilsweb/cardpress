@@ -28,7 +28,7 @@ ANTHROPIC_WORKSPACE_ID=...                        # only for a key that covers s
 
 Optional: `CARDPRESS_AGENT_BUDGET_CENTS` (spend cap per conversation, default `200` = $2, `0` = none), `CARDPRESS_AGENT_MONTH_CENTS` (spend cap for every brand together in a calendar month, default none) and `CARDPRESS_AGENT_TIMEOUT` (longest wait for one reply, default `12m`).
 
-The server speaks manifest version 7 (tiers, and the house styles shown beside a brand's writing guide) and still accepts versions 5 and 6, so the server can be deployed before the agents. It refuses to start if the manifest's version is neither, if the manifest allows more than the server accepts, or if the manifest's MCP address is not `CARDPRESS_PUBLIC_URL` + `/mcp`, because the agents would then be writing to a different server.
+The server speaks manifest version 8 (the writing contracts below) and still accepts versions 5 to 7, so the server can be deployed before the agents. It refuses to start if the manifest's version is neither, if the manifest allows more than the server accepts, or if the manifest's MCP address is not `CARDPRESS_PUBLIC_URL` + `/mcp`, because the agents would then be writing to a different server.
 
 Releasing an update, and going back, is in [Release, back up and restore](release.md).
 
@@ -57,13 +57,29 @@ Under **Settings → AI Assistant → Writing guides** the brand's owner or an a
 - A writer reads the guide with the `get_writing_guide` [tool](mcp.md), for the brand of the draft. The grader is given it in place of our style criteria.
 - Every save is a version (the newest 50), with Restore, and is listed in the security log.
 
+## Writing contracts
+
+With manifest version 8, each kind of writing (post, article, greeting) has a request and a reply schema, generated in
+the agent project and copied to [`internal/content/writing`](https://github.com/senthilsweb/cardpress/tree/main/internal/content/writing).
+
+| Step | Request | Reply | Checked by |
+|---|---|---|---|
+| CardPress to coordinator | The kind's request, in a `writing` block before the person's words | `report_reply` | CardPress, when it builds it |
+| Coordinator to writer | Free text: the draft id, the sources, advice | Free text | Nothing |
+| Writer reads the job | `get_draft` | The same request, as `writingRequest` | CardPress |
+| Writer saves | `save_post`, `save_article` or `save_greeting`, with the kind's reply | Saved, or why not | CardPress |
+
+The save holds structure and hard limits. The lengths to aim for stay with the grader, and are shown beside the writing
+guide editor, since a guide cannot change them. The headline and the other options in a reply are not drawn on the card
+by the save: the writer reports them and the coordinator puts them there.
+
 ## Who can use it
 
 With accounts on, **only the admin** can send messages, and only in **brands the admin owns**. The vault holds one key, which acts as that one account, so store a key of the admin who will chat. Per-person keys are not built yet.
 
 ## What happens in a conversation
 
-- Tick **Post**, **Article** or both. CardPress creates the draft if the conversation has none and tells the agent which one to write.
+- Tick **Post**, **Article** or both. With agents of manifest version 8 there is also **Greeting**, which is written as the post, so it takes the post's place. CardPress creates the draft if the conversation has none and tells the agent which one to write.
 - The **first** draft of each kind is graded against its rubric and revised up to three times, or as the brand's settings say; checks can be off. The verdict is shown on a card under the reply. Later messages are ordinary requests.
 - The agent answers through the `report_reply` tool; the studio shows that answer and nothing else it writes.
 - A question with a few fixed answers shows them as buttons. A press sends that text as your message; typing works as before.

@@ -72,8 +72,12 @@ export function startStandIn({ app, key, port }) {
       await sleep(600);
       used("get_draft");
       const draft = await tool("get_draft", { id: studio.post });
-      used("update_draft");
-      await tool("update_draft", { draftId: studio.post, revision: draft.revision, body: POST.body, hashtags: POST.hashtags, altText: POST.altText });
+      // saved through the tool of the job's kind, as a writer does; the job is read with the draft
+      const job = draft.writingRequest?.kind ?? "post";
+      const whole = { draftId: studio.post, revision: draft.revision, title: "Thanksgiving", body: POST.body, hashtags: POST.hashtags, altText: POST.altText, headline: POST.card.headline, note: "From the stand-in." };
+      if (job === "greeting") Object.assign(whole, { occasion: "thanksgiving", headlineOptions: ["Giving Thanks", "With Gratitude"] });
+      used(`save_${job}`);
+      await tool(`save_${job}`, whole);
       used("update_card_text");
       await tool("update_card_text", { draftId: studio.post, changes: POST.card });
       used("offer_choices");
