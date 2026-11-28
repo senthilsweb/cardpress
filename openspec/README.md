@@ -1,6 +1,6 @@
 # Changes: where things stand
 
-As of 2026-11-28. Latest release, deployed: **`v0.8.0`**. "Released" means in a release or in the code deployed before versions
+As of 2026-11-28. Latest release, deployed: **`v0.9.0`**. "Released" means in a release or in the code deployed before versions
 began (`v0.2.0`). Each change's `tasks.md` is the record; this page repeats what is open there.
 
 ## Next
@@ -85,7 +85,7 @@ The owner also has issues from basic testing to report, for a bug fix bolt.
 | [`2027-01-07-sign-in-cache`](changes/2027-01-07-sign-in-cache/proposal.md) | Sign-in kept in memory, and the prompt cache measured | `v0.6.1` | cached share on a real session |
 | [`2027-01-09-settings-layout`](changes/2027-01-09-settings-layout/proposal.md) | One layout for the settings, tier and default-guide master data | `v0.7.0` |  |
 | [`2027-01-10-writing-contracts`](changes/2027-01-10-writing-contracts/proposal.md) | A strict schema for each request and reply of the writers | `v0.8.0`; agents applied | paid checks |
-| [`2027-01-11-scored-grading`](changes/2027-01-11-scored-grading/proposal.md) | Scored grading, files the agents read, the whole card | Built, not released | release, apply the agents, paid checks |
+| [`2027-01-11-scored-grading`](changes/2027-01-11-scored-grading/proposal.md) | Scored grading, files the agents read, the whole card | `v0.9.0`; agents applied | real checks on Standard and Strong |
 | [`2027-01-08-plans-and-payments`](changes/2027-01-08-plans-and-payments/proposal.md) | Plans and payments | Sketch for discussion | |
 
 ## Open tasks

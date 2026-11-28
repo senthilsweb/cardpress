@@ -24,6 +24,6 @@
 - [x] Assistant, data model, user guide
 
 ## Release
-- [ ] Deploy CardPress (ask first)
-- [ ] Apply the agents and set the new manifest (ask first)
+- [x] Deploy CardPress: v0.9.0, 2026-11-28 21:17 UTC (PR #40; migrations 0036 and 0037)
+- [x] Apply the agents and set the new manifest: 2026-11-28 21:18 UTC (cardpress-agent PR #5; coordinator version 12, manifest version 9)
 - [ ] Real checks on Standard and Strong: a PDF, a picture, a scored post and article (ask first: they cost money)
