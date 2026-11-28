@@ -66,6 +66,7 @@ function StatusBadge({ s }: { s: LibraryItem["status"] }) {
 
 const VIEW_KEY = "library.view";
 const COLUMNS_KEY = "library.columns";
+const SCORE_SEEN_KEY = "library.columns.score";
 const savedView = (): "grid" | "list" => {
   const v = readPref(VIEW_KEY);
   if (v === "grid" || v === "list") return v;
@@ -73,8 +74,11 @@ const savedView = (): "grid" | "list" => {
 };
 const savedColumns = (): ColumnId[] => {
   const v = readPref(COLUMNS_KEY);
-  if (Array.isArray(v)) return v.filter((c) => COLUMNS.some((x) => x.id === c));
-  return defaultColumns();
+  if (!Array.isArray(v)) return defaultColumns();
+  const kept = v.filter((c) => COLUMNS.some((x) => x.id === c)) as ColumnId[];
+  // a choice made before the score existed gains it once
+  if (!kept.includes("score") && readPref(SCORE_SEEN_KEY) !== true) return COLUMNS.map((c) => c.id).filter((c) => c === "score" || kept.includes(c));
+  return kept;
 };
 
 function Page({ data }: { data: LibraryBoot }) {
@@ -153,7 +157,7 @@ function Page({ data }: { data: LibraryBoot }) {
   const changeView = (v: "grid" | "list") => { setView(v); savePref(VIEW_KEY, v); };
   const toggleColumn = (id: ColumnId) => {
     const next = columns.includes(id) ? columns.filter((c) => c !== id) : COLUMNS.map((c) => c.id).filter((c) => c === id || columns.includes(c));
-    setColumns(next); savePref(COLUMNS_KEY, next);
+    setColumns(next); savePref(COLUMNS_KEY, next); savePref(SCORE_SEEN_KEY, true);
   };
   const items = result?.items ?? [];
   /** A row changed in place: show it at once, then look again so the list agrees with the server. */

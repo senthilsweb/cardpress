@@ -262,7 +262,7 @@ func TestABrandsTier(t *testing.T) {
 	// the assistant stops offering the brand's tier
 	spy.tiers = spy.tiers[:2]
 	v, err := c.BrandAssistant(ctx, "p")
-	if err != nil || v.TierGone != "best" || v.Settings.Tier != "standard" || len(v.Tiers) != 3 || v.Tiers[2].Offered {
+	if err != nil || v.TierGone != "best" || v.Settings.Tier != "standard" || len(v.Tiers) != 2 {
 		t.Fatalf("%v %+v", err, v)
 	}
 	third, _ := c.Start(ctx, "p", "", pasted)

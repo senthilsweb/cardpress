@@ -1,0 +1,26 @@
+# Tasks
+
+## Bolt 1: the agents
+- [x] Rubrics with must-pass criteria, points, a pass mark and the scorecard format
+- [x] Card words in the post and article replies; the coordinator fills what the layout shows
+- [x] The person's tone first; files read from their path; no revision after the last verdict
+- [x] Strong on Sonnet, no Best; manifest version 9
+
+## Bolt 2: files
+- [x] Pictures accepted; a PDF kept whatever its text; unreadable text dropped
+- [x] The file uploaded and put into the session; the path in the source block
+- [x] Tests
+
+## Bolt 3: scores
+- [x] The scorecard read and the percentage worked out; the brand's rounds as checked revisions
+- [x] Migration: `draft_checks`, and the tiers as they now are
+- [x] The scorecard under the reply, the Score column in the library, Draft checks on the dashboard
+- [x] Tests, browser check (`scripts/record-demo/check-scores.mjs`)
+
+## Bolt 4: docs
+- [x] Assistant, data model, user guide
+
+## Release
+- [ ] Deploy CardPress (ask first)
+- [ ] Apply the agents and set the new manifest (ask first)
+- [ ] Real checks on Standard and Strong: a PDF, a picture, a scored post and article (ask first: they cost money)

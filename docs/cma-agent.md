@@ -28,7 +28,7 @@ ANTHROPIC_WORKSPACE_ID=...                        # only for a key that covers s
 
 Optional: `CARDPRESS_AGENT_BUDGET_CENTS` (spend cap per conversation, default `200` = $2, `0` = none), `CARDPRESS_AGENT_MONTH_CENTS` (spend cap for every brand together in a calendar month, default none) and `CARDPRESS_AGENT_TIMEOUT` (longest wait for one reply, default `12m`).
 
-The server speaks manifest version 8 (the writing contracts below) and still accepts versions 5 to 7, so the server can be deployed before the agents. It refuses to start if the manifest's version is neither, if the manifest allows more than the server accepts, or if the manifest's MCP address is not `CARDPRESS_PUBLIC_URL` + `/mcp`, because the agents would then be writing to a different server.
+The server speaks manifest version 9 (scored grading and files, below) and still accepts versions 5 to 8, so the server can be deployed before the agents. It refuses to start if the manifest's version is neither, if the manifest allows more than the server accepts, or if the manifest's MCP address is not `CARDPRESS_PUBLIC_URL` + `/mcp`, because the agents would then be writing to a different server.
 
 Releasing an update, and going back, is in [Release, back up and restore](release.md).
 
@@ -56,6 +56,25 @@ Under **Settings → AI Assistant → Writing guides** the brand's owner or an a
 - With the agent set up, a small model (Claude Haiku) also reads a new guide and refuses anything but how to write. If it cannot be reached, the guide is not saved. The check costs a fraction of a cent and is not counted against a budget.
 - A writer reads the guide with the `get_writing_guide` [tool](mcp.md), for the brand of the draft. The grader is given it in place of our style criteria.
 - Every save is a version (the newest 50), with Restore, and is listed in the security log.
+
+## Grading and scores
+
+The **first** draft of each kind is graded. The rubric marks a few criteria as must-pass and gives the others points.
+A draft passes when every must-pass criterion passes and the score (points given out of points possible) is at or above
+the pass mark: 80 percent, or the manifest's `outcomes.*.pass_mark`.
+
+- The grader returns a scorecard, a line for each criterion. CardPress reads it and works the percentage out itself.
+  A draft whose card meets the mark counts as passed even when the grader asked for more.
+- The scorecard is shown under the reply. Every verdict is kept in `draft_checks`; the library's **Score** column and
+  the dashboard's **Draft checks** show the newest for each draft.
+- **Checked revisions at most** (Brand assistant) is how often a draft may be sent back and checked again. CardPress
+  asks the service for one check more than that number.
+
+## Files
+
+A PDF or a picture (PNG, JPEG, WebP; at most 10 MB) attached in the chat is uploaded to the agent service and put into
+the session under `/mnt/session/uploads/`. Its `source` block names the `path`, and the agents read the file itself:
+pages and pictures as they look. Text extracted from a PDF is sent as well only when it reads as writing.
 
 ## Writing contracts
 

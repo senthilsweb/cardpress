@@ -627,6 +627,9 @@ func (c *Chat) SendWith(ctx context.Context, id, content string, req ChatRequest
 		}
 	}
 
+	if err := c.keepChecks(ctx, studio, detail.Checks); err != nil {
+		return err
+	}
 	detail.Reports = out.Reports
 	if in.Restarted {
 		reply = restartNote + "\n\n" + reply

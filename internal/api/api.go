@@ -106,6 +106,8 @@ type Chatting interface {
 	ResetBrandAssistant(ctx context.Context, profileID string) (service.BrandAssistantView, error)
 	Assistant(ctx context.Context) (service.AssistantView, error)
 	Guides(ctx context.Context, profileID string) (service.GuidesView, error)
+	Checks(ctx context.Context, profileID string) ([]service.DraftCheck, error)
+	CheckSummary(ctx context.Context, profileID string) (service.CheckSummary, error)
 	SaveGuide(ctx context.Context, profileID, kind, body string) (service.GuidesView, error)
 	GuideVersions(ctx context.Context, profileID, kind string) ([]service.GuideVersion, error)
 	RestoreGuide(ctx context.Context, profileID, kind string, version int) (service.GuidesView, error)
@@ -298,6 +300,7 @@ func (s *server) table() []routeDef {
 		{"GET", "/library", write(scopeBrandQuery), s.library},
 		{"GET", "/calendar", write(scopeBrandQuery), s.calendar},
 		{"GET", "/dashboard", write(scopeBrandQuery), s.dashboard},
+		{"GET", "/checks", write(scopeBrandQuery), s.checks},
 		{"GET", "/calendar/ready", write(scopeBrandQuery), s.calendarReady},
 		{"GET", "/publish/jobs/{id}", write(scopeJob), s.getJob},
 		{"GET", "/publish/jobs/{id}/attempts", write(scopeJob), s.jobAttempts},
@@ -1512,6 +1515,34 @@ func (s *server) dashboard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, d)
+}
+
+// checks answers the grader's newest verdict on each draft of a brand (?profileId=), with a summary; ?scope=all gives
+// the summary over every brand of the caller.
+func (s *server) checks(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	id := q.Get("profileId")
+	if q.Get("scope") == "all" {
+		id = ""
+	} else if id == "" {
+		writeError(w, r, http.StatusBadRequest, "invalid", "the profileId query parameter is required")
+		return
+	}
+	sum, err := s.Chat.CheckSummary(r.Context(), id)
+	if err != nil {
+		fail(w, r, err)
+		return
+	}
+	out := map[string]any{"summary": sum, "checks": []service.DraftCheck{}}
+	if id != "" {
+		list, err := s.Chat.Checks(r.Context(), id)
+		if err != nil {
+			fail(w, r, err)
+			return
+		}
+		out["checks"] = list
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 func (s *server) calendarReady(w http.ResponseWriter, r *http.Request) {

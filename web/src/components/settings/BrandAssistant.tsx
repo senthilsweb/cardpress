@@ -78,13 +78,13 @@ export function BrandAssistant({ profileId }: { profileId: string }) {
           ))}
         </RadioGroup>
       </FormSection>
-      <FormSection title="Checks" about="A grader reads each first draft and may send it back.">
+      <FormSection title="Checks" about="A grader scores each first draft and may send it back to be revised and checked again.">
         <div className="flex items-center gap-3">
           <Switch id="ba-checks" checked={value.checks} onCheckedChange={(v) => set("checks", v)} />
           <Label htmlFor="ba-checks">Check first drafts</Label>
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="ba-rounds">Rounds at most</Label>
+          <Label htmlFor="ba-rounds">Checked revisions at most</Label>
           <Select value={String(value.rounds)} disabled={!value.checks} onValueChange={(v) => set("rounds", Number(v))}>
             <SelectTrigger id="ba-rounds" className="w-40"><SelectValue /></SelectTrigger>
             <SelectContent>{ROUND_CHOICES.map((n) => <SelectItem key={n} value={String(n)}>{n}</SelectItem>)}</SelectContent>

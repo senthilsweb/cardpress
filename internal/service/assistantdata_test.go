@@ -30,8 +30,7 @@ func TestTheTierList(t *testing.T) {
 	}
 	want := []string{
 		"Standard* coordinator=Claude Haiku 5.5 post=Claude Haiku 5.5 article=Claude Sonnet 5.5 greeting=Claude Haiku 5.5",
-		"Strong coordinator=Claude Sonnet 5.5 post=Claude Sonnet 5.5 article=Claude Opus 5.5 greeting=Claude Sonnet 5.5",
-		"Best coordinator=Claude Opus 5.5 post=Claude Opus 5.5 article=Claude Opus 5.5 greeting=Claude Opus 5.5",
+		"Strong coordinator=Claude Sonnet 5.5 post=Claude Sonnet 5.5 article=Claude Sonnet 5.5 greeting=Claude Sonnet 5.5",
 		"Own* Coordinator=some-model",
 	}
 	if strings.Join(said, "\n") != strings.Join(want, "\n") {

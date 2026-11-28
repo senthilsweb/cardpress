@@ -101,11 +101,12 @@ export function startStandIn({ app, key, port }) {
       emit(s, { type: "session.status_idle", stop_reason: { type: "end_turn" } });
       emit(s, { type: "span.outcome_evaluation_start", iteration: 0 });
       await sleep(400);
-      emit(s, { type: "span.outcome_evaluation_end", result: "satisfied", iteration: 0, explanation: "ok" });
+      emit(s, { type: "span.outcome_evaluation_end", result: "satisfied", iteration: 0, explanation: "<scorecard>\n1 | Stored | must | pass | The record is there.\n3 | Opening | 12 | 9 | The point comes in the second line.\n9 | Card headline | 10 | 10 | Short and not from the text.\n11 | Asked for | 20 | 18 | The tone is close.\n</scorecard>\nMove the main point into the first line." });
     }
     emit(s, { type: "session.status_idle", stop_reason: { type: "end_turn" } });
   }
 
+  const files = [], attached = []; // what was uploaded, and what was put into a session
   const server = createServer(async (req, res) => {
     const path = req.url.split("?")[0];
     const reply = (body, code = 200) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(body)); };
@@ -117,6 +118,9 @@ export function startStandIn({ app, key, port }) {
       sessions.set(id, { id, events: [], listeners: new Set(), n: 0, cents: 0, budget: cap });
       return reply({ id, type: "session" });
     }
+    if (req.method === "POST" && path.startsWith("/v1/files")) { files.push(raw.length); return reply({ id: `file_${files.length}`, type: "file", filename: "upload", size_bytes: raw.length }); }
+    if (req.method === "POST" && path.endsWith("/resources")) { attached.push(JSON.parse(raw || "{}")); return reply({ id: `sesrsc_${attached.length}`, type: "file", ...JSON.parse(raw || "{}") }); }
+    if (req.method === "GET" && path === "/stand-in/attached") return reply({ files: files.length, attached });
     if (req.method === "POST" && path === "/v1/messages") { // the check of a writing guide: one with REFUSE in it is refused
       const refused = raw.includes("REFUSE");
       return reply({ id: "msg_1", type: "message", role: "assistant", model: "stand-in", stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 },

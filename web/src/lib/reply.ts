@@ -6,10 +6,17 @@ const KIND = { post: "Post", article: "Article" } as const;
 
 export const savedLine = (s: SavedVersion) => `Saved: ${KIND[s.kind]} v${s.version}`;
 
+/** A score with its pass mark: "86% (pass mark 80%)". */
+export const scoreText = (c: Pick<ReplyCheck, "score" | "passMark">) => (c.score === undefined ? "" : `${c.score}%${c.passMark ? ` (pass mark ${c.passMark}%)` : ""}`);
+
 export function checkLine(c: ReplyCheck): string {
-  if (!c.passed) return `${KIND[c.kind]} check not passed.`;
-  return c.round && c.round > 1 ? `${KIND[c.kind]} check passed (round ${c.round}).` : `${KIND[c.kind]} check passed.`;
+  const score = scoreText(c) ? ` Score ${scoreText(c)}.` : "";
+  if (!c.passed) return `${KIND[c.kind]} check not passed.${score}`;
+  return (c.round && c.round > 1 ? `${KIND[c.kind]} check passed (round ${c.round}).` : `${KIND[c.kind]} check passed.`) + score;
 }
+
+/** What a criterion got, as the scorecard shows it. */
+export const itemResult = (i: { must?: boolean; passed?: boolean; points?: number; got?: number }) => (i.must ? (i.passed ? "Pass" : "Fail") : `${i.got ?? 0} / ${i.points ?? 0}`);
 
 const FIELD: Record<string, string> = {
   body: "text", headline: "headline", footerLeft: "left footer", quoteAuthor: "quote author", statValue: "number",

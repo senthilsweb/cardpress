@@ -56,6 +56,7 @@ type turn struct {
 	sentID   string // the id the server gave what we sent
 	graded   bool   // an outcome: finished only once the grader has said so
 	kind     string // what is graded, "post" or "article"
+	mark     int    // the percentage a graded draft passes at
 	sentSeen bool
 
 	seen    map[string]bool         // event ids already handled (a replay must not repeat work)
@@ -144,10 +145,10 @@ func (t *turn) handle(e wireEvent) error {
 		case "needs_revision":
 			t.progress("Revising after the check")
 		case "satisfied":
-			t.judge(agent.Check{Kind: t.kind, Passed: true, Round: e.Iteration + 1})
+			t.judge(verdict(t.kind, e.Iteration+1, true, e.Explanation, t.mark))
 		case "interrupted":
 		default:
-			t.judge(agent.Check{Kind: t.kind, Round: e.Iteration + 1, Note: shorten(e.Explanation, 600)})
+			t.judge(verdict(t.kind, e.Iteration+1, false, e.Explanation, t.mark))
 		}
 
 	case "session.error":

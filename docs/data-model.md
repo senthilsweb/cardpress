@@ -94,6 +94,7 @@ A job is a snapshot: its `body`, `hashtags`, `alt_text` and `image` are copied w
 | `assistant_spend` | 0030 | `profile_id`, `month` (PK together), `cents`: the month's cost at list price. Kept when conversations or brands are deleted |
 | `budget_alerts` | 0030 | `scope` (a brand, or `*` for the server), `month`, `level` (`alert` or `used`) (PK together), `at` |
 | `writing_requests` | 0035 | `draft_id` (PK), `conversation_id`, `kind` (`post`, `article`, `greeting`), `data` (the request as its schema says, with the person's message), `created_at`. Deleted with the draft, the conversation or the brand |
+| `draft_checks` | 0036 | `id` (PK), `draft_id`, `conversation_id`, `profile_id`, `kind`, `score` (percent; NULL without a scorecard), `pass_mark`, `passed`, `round`, `note`, `items` (the scorecard as JSON), `created_at`. Deleted with the draft or the brand |
 | `brand_guides` | 0032 | `profile_id`, `kind` (`post`, `article`, `greeting`), `version` (PK together), `body` (empty: our house style), `created_by`, `created_at` |
 | `assistant_models` | 0034 | `id`, `name`: the models and what people read. Master data; no screen changes it |
 | `assistant_tiers` | 0034 | `id`, `name`, `about`, `position`: what each tier is called |
@@ -146,6 +147,7 @@ A job is a snapshot: its `body`, `hashtags`, `alt_text` and `image` are copied w
 | 0033 | `chat_usage`: input and cached input tokens |
 | 0034 | `assistant_models`, `assistant_tiers`, `assistant_tier_models`, `assistant_guide_defaults` |
 | 0035 | `writing_requests` |
+| 0036 | `draft_checks`; the tier rows without Best, Strong on one model |
 
 ## A post's own file
 

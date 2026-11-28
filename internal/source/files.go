@@ -21,6 +21,7 @@ const (
 	KindMarkdown = "md"
 	KindDocx     = "docx"
 	KindPDF      = "pdf"
+	KindImage    = "image"
 
 	MaxFileBytes = 10 << 20
 	MaxFileChars = 200_000
@@ -51,24 +52,58 @@ func ReadFile(name string, data []byte) (kind, text string, truncated bool, err 
 		text, err = docxText(data)
 	case ".pdf":
 		kind = KindPDF
-		text, err = pdfText(data)
+		if !bytes.HasPrefix(data, []byte("%PDF-")) {
+			return "", "", false, &Error{"That is not a PDF."}
+		}
+		// the assistant reads the file itself; the text is a help, and none is kept when it cannot be read
+		if text, err = pdfText(data); err != nil || !Readable(tidy(text)) {
+			text, err = "", nil
+		}
+	case ".png", ".jpg", ".jpeg", ".webp":
+		kind = KindImage
+		if !isPicture(data) {
+			return "", "", false, &Error{"That is not a PNG, JPEG or WebP picture."}
+		}
+		return kind, "", false, nil
 	default:
-		return "", "", false, &Error{"Attach a PDF, Word (.docx), Markdown or text file."}
+		return "", "", false, &Error{"Attach a PDF, a picture (PNG, JPEG, WebP), Word (.docx), Markdown or text file."}
 	}
 	if err != nil {
 		return "", "", false, err
 	}
 	text = tidy(text)
-	if text == "" {
-		if kind == KindPDF {
-			return "", "", false, &Error{"No text could be read from that PDF. A scanned PDF holds only pictures."}
-		}
+	if text == "" && kind != KindPDF {
 		return "", "", false, &Error{"That file has no text."}
 	}
 	if utf8.RuneCountInString(text) > MaxFileChars {
 		text, truncated = string([]rune(text)[:MaxFileChars]), true
 	}
 	return kind, text, truncated, nil
+}
+
+func isPicture(data []byte) bool {
+	return bytes.HasPrefix(data, []byte("\x89PNG\r\n\x1a\n")) || bytes.HasPrefix(data, []byte{0xFF, 0xD8, 0xFF}) ||
+		(len(data) > 12 && string(data[:4]) == "RIFF" && string(data[8:12]) == "WEBP")
+}
+
+// Readable says whether text taken from a PDF reads as writing. A PDF whose fonts do not say which letters they hold
+// comes out as symbols: many characters from the Latin-1 supplement, private-use or replacement characters, and few
+// words.
+func Readable(text string) bool {
+	total, odd, spaces := 0, 0, 0
+	for _, r := range text {
+		total++
+		switch {
+		case r == ' ' || r == '\n':
+			spaces++
+		case (r >= 0x80 && r <= 0xFF) || r == 0xFFFD || (r >= 0xE000 && r <= 0xF8FF):
+			odd++
+		}
+	}
+	if total < 20 {
+		return total > 0 && odd == 0
+	}
+	return odd*100/total <= 15 && spaces*100/total >= 5
 }
 
 // tidy drops control characters and runs of blank lines.

@@ -455,8 +455,10 @@ func (s *Studio) DeleteDraft(ctx context.Context, id string) error {
 	if d.Status != StatusDraft {
 		return fmt.Errorf("%w: bring this %s back to draft before deleting it", ErrConflict, d.Kind)
 	}
-	if _, err := s.db.ExecContext(ctx, `DELETE FROM writing_requests WHERE draft_id = ?`, id); err != nil {
-		return err
+	for _, q := range []string{`DELETE FROM writing_requests WHERE draft_id = ?`, `DELETE FROM draft_checks WHERE draft_id = ?`} {
+		if _, err := s.db.ExecContext(ctx, q, id); err != nil {
+			return err
+		}
 	}
 	if _, err := s.db.ExecContext(ctx, `DELETE FROM drafts WHERE id = ?`, id); err != nil {
 		return err

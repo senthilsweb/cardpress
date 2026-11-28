@@ -26,6 +26,9 @@ export interface LibraryItem {
   createdBy?: string;
   approvedBy?: string;
   version?: number;
+  /** The grader's newest score in percent, and whether its newest verdict passed; absent when never graded. */
+  score?: number;
+  checkPassed?: boolean;
 }
 
 /** Where an item's public page is, when it has a live one. */
@@ -93,12 +96,13 @@ export function nextSort(cur: LibrarySort, key: SortKey): LibrarySort {
   return { sort: key, order: key === "at" ? "desc" : "asc" };
 }
 
-export type ColumnId = "type" | "status" | "when" | "brand" | "createdBy" | "approvedBy" | "version" | "planned" | "page" | "linkedin";
+export type ColumnId = "type" | "status" | "when" | "brand" | "createdBy" | "approvedBy" | "version" | "score" | "planned" | "page" | "linkedin";
 export const COLUMNS: { id: ColumnId; label: string; sort?: SortKey; shown: boolean }[] = [
   { id: "type", label: "Type", sort: "kind", shown: true },
   { id: "status", label: "Status", sort: "status", shown: true },
   { id: "when", label: "When", sort: "at", shown: true },
   { id: "brand", label: "Brand", sort: "brand", shown: true },
+  { id: "score", label: "Score", shown: true },
   { id: "createdBy", label: "Written by", shown: false },
   { id: "approvedBy", label: "Approved by", shown: false },
   { id: "version", label: "Version", shown: false },

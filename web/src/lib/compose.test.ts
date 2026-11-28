@@ -6,7 +6,8 @@ describe("fileProblem", () => {
     for (const n of ["a.pdf", "b.DOCX", "c.md", "d.markdown", "e.txt"]) expect(fileProblem(n, 10)).toBeNull();
   });
   it("says why not", () => {
-    expect(fileProblem("a.png", 10)).toContain("PDF, Word");
+    expect(fileProblem("a.exe", 10)).toContain("a picture");
+    expect(fileProblem("shot.PNG", 10)).toBeNull();
     expect(fileProblem("a.pdf", 0)).toContain("empty");
     expect(fileProblem("a.pdf", MAX_FILE_BYTES + 1)).toContain("10 MB");
   });

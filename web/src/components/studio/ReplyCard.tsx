@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import type { ChatMessage, ReplyReport } from "@/lib/chat";
 import { checkLine, hasOutcome, savedLine } from "@/lib/reply";
+import { Scorecard } from "./Scorecard";
 import { cn } from "@/lib/utils";
 
 /** The replies to the latest question: live until one is given, then showing which was chosen. */
@@ -67,7 +68,18 @@ export function ReplyCard({ message, onVersion }: { message: ChatMessage; onVers
       {d?.checks?.map((c, i) => (
         <div key={i} className={c.passed ? "flex gap-1.5 text-brand" : "flex gap-1.5 text-amber-700 dark:text-amber-400"}>
           {c.passed ? <CheckCircle2 className="mt-px h-3.5 w-3.5 shrink-0" /> : <TriangleAlert className="mt-px h-3.5 w-3.5 shrink-0" />}
-          <p><b>{checkLine(c)}</b>{c.note ? <span className="text-muted-foreground"> {c.note}</span> : null}</p>
+          <div className="min-w-0 flex-1">
+            <p><b>{checkLine(c)}</b></p>
+            {(c.items?.length || c.note) && (
+              <Collapsible>
+                <CollapsibleTrigger className="mt-0.5 flex cursor-pointer items-center gap-0.5 text-muted-foreground hover:text-foreground [&[data-state=open]>svg]:rotate-90"><ChevronRight aria-hidden className="h-3.5 w-3.5" /> {c.items?.length ? "Scorecard" : "What the check said"}</CollapsibleTrigger>
+                <CollapsibleContent className="text-foreground">
+                  {!!c.items?.length && <Scorecard items={c.items} className="mt-1" />}
+                  {c.note && <p className="mt-1 whitespace-pre-line text-muted-foreground">{c.note}</p>}
+                </CollapsibleContent>
+              </Collapsible>
+            )}
+          </div>
         </div>
       ))}
       {d?.steps && d.steps.length > 0 && (

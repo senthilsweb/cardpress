@@ -64,7 +64,7 @@ import type { BrandDetails } from "./brandDetails";
 import { assetParams, type Asset, type AssetQuery, type Assets } from "./assets";
 import { defaultTimezone } from "./jobs";
 import { periodQuery, type Dashboard, type Period } from "./dashboard";
-import type { AgentInfo, ChatMessage, ChatRequest, ChatSource, Conversation, Proposal, ProposalEdit } from "./chat";
+import type { AgentInfo, ChatMessage, ChatRequest, ChatSource, CheckSummary, Conversation, DraftCheck, Proposal, ProposalEdit } from "./chat";
 import type { Attachment } from "./compose";
 
 export interface ApiInfo {
@@ -227,6 +227,7 @@ export const api = {
   createProfile: (profile: unknown) => call<void>("POST", "/profiles", profile),
   /** Save one brand, leaving every other as it is. */
   saveProfile: (profile: { id: string }) => call<void>("PUT", `/profiles/${encodeURIComponent(profile.id)}`, profile),
+  checks: (q: { profileId: string; all: boolean }) => call<{ summary: CheckSummary; checks: DraftCheck[] }>("GET", `/checks?${new URLSearchParams(q.all ? { scope: "all" } : { profileId: q.profileId })}`),
   dashboard: (q: { profileId: string; all: boolean; period: Period; tz: string }) => call<Dashboard>("GET", `/dashboard?${new URLSearchParams({ ...(q.all ? { scope: "all" } : { profileId: q.profileId }), ...periodQuery(q.period), tz: q.tz })}`),
   brandDetails: (id: string) => call<BrandDetails>("GET", `/profiles/${encodeURIComponent(id)}/details`),
   saveBrandDetails: (id: string, d: BrandDetails) => call<BrandDetails>("PUT", `/profiles/${encodeURIComponent(id)}/details`, d),

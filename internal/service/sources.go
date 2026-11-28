@@ -24,7 +24,7 @@ const (
 type SourceView struct {
 	ID        string `json:"id"`
 	MessageID string `json:"messageId,omitempty"` // empty until a message has taken it along
-	Kind      string `json:"kind"`                // url, text, md, docx or pdf
+	Kind      string `json:"kind"`                // url, text, md, docx, pdf or image
 	Name      string `json:"name"`
 	URL       string `json:"url,omitempty"`
 	Chars     int    `json:"chars"`
@@ -82,8 +82,8 @@ func (c *Chat) readSource(ctx context.Context, in SourceInput) (newSource, error
 			return newSource{}, sourceError(err)
 		}
 		s := newSource{kind: kind, name: shortName(path.Base(strings.ReplaceAll(in.FileName, `\`, "/"))), text: body, truncated: cut}
-		if kind == source.KindPDF {
-			s.data = in.Data // kept as it came, for an agent that reads the pages itself
+		if kind == source.KindPDF || kind == source.KindImage {
+			s.data = in.Data // kept as it came: the agent reads the pages or the picture itself
 		}
 		return s, nil
 	}
@@ -182,12 +182,14 @@ func sourceKind(name, url string) string {
 	switch ext := strings.ToLower(path.Ext(name)); ext {
 	case ".md", ".docx", ".pdf":
 		return ext[1:]
+	case ".png", ".jpg", ".jpeg", ".webp":
+		return source.KindImage
 	}
 	return "text"
 }
 
 func agentSources(ctx context.Context, db *sql.DB, convID string) ([]agent.Source, []string, error) {
-	rows, err := db.QueryContext(ctx, `SELECT id, name, url, text, truncated, delivered FROM conversation_sources WHERE conversation_id = ? ORDER BY created_at, id`, convID)
+	rows, err := db.QueryContext(ctx, `SELECT id, name, url, text, truncated, delivered, data FROM conversation_sources WHERE conversation_id = ? ORDER BY created_at, id`, convID)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -197,7 +199,7 @@ func agentSources(ctx context.Context, db *sql.DB, convID string) ([]agent.Sourc
 		var id string
 		var s agent.Source
 		var cut, delivered int
-		if err := rows.Scan(&id, &s.Title, &s.URL, &s.Text, &cut, &delivered); err != nil {
+		if err := rows.Scan(&id, &s.Title, &s.URL, &s.Text, &cut, &delivered, &s.Data); err != nil {
 			rows.Close()
 			return nil, nil, err
 		}
