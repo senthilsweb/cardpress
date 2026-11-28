@@ -1,6 +1,6 @@
 # Settings that look and work alike
 
-**Status:** asked for by the owner on 2026-11-28; being built.
+**Status:** asked for by the owner on 2026-11-28; built, not released.
 
 ## Asked for
 The assistant's settings are hard to use. Group them under "AI Assistant"; give every settings page one clean, shadcn
@@ -18,7 +18,7 @@ with an editor that can show the preview beside it or instead of it.
 | Brand choice | Brand assistant and Writing guides have a brand list, on the open brand to begin with. Choosing there does not change the open brand |
 | Tiers | Every tier with the model of each role. Names, descriptions and models are database tables (`assistant_tiers`, `assistant_tier_models`, `assistant_models`); no screen changes them. Which can be chosen is still the assistant's manifest |
 | Writing guides | Fills the window. A kind without a guide of its own shows the default text, ready to change. Edit, Split and Preview views |
-| Default guides | Table `assistant_guide_defaults`; the manifest's own, when it has them, are shown instead |
+| Default guides | Table `assistant_guide_defaults`: the agents' house style without its editing notes. The manifest's own is shown only where the table has none |
 
 ## Buttons
 | Colour | Meaning |

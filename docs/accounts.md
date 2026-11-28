@@ -75,7 +75,7 @@ The environment gives the starting values. What an admin saves replaces them and
 
 **Sign out everyone** ends every session but yours. API keys keep working; revoke those under API keys.
 
-**Security log** lists sign-ins, failed sign-ins and pauses, sign-outs, new accounts, password, role and status changes, and changes to these settings, with the time, the email and the address. It never holds a password or a token. The newest 2000 lines are kept.
+The **Log** tab lists sign-ins, failed sign-ins and pauses, sign-outs, new accounts, password, role and status changes, and changes to these settings, with the time, the email and the address. It never holds a password or a token. The newest 2000 lines are kept.
 
 ## API keys, the token and MCP
 

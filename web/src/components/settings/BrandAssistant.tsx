@@ -5,17 +5,20 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Pane } from "@/components/ui/pane";
+import { Badge } from "@/components/ui/badge";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { api } from "@/lib/api";
-import { ALERT_CHOICES, amountCents, amountText, assistantProblem, ROUND_CHOICES, type BrandAssistant as Settings, type BrandAssistantView } from "@/lib/brandAssistant";
+import { ALERT_CHOICES, amountCents, amountText, assistantProblem, roleName, ROUND_CHOICES, type BrandAssistant as Settings, type BrandAssistantView } from "@/lib/brandAssistant";
 import { withValue } from "@/lib/security";
+import { cn } from "@/lib/utils";
 import { attempt, FormSection, reason, SaveBar } from "./form";
 import { BudgetBar } from "./BudgetBar";
 import { useUnsaved } from "./guard";
 
-/** How the assistant works for the open brand: its tier, checks and budget. Administrators only; the server refuses anyone else. */
-export function BrandAssistant({ profileId, brandName }: { profileId: string; brandName: string }) {
+/** How the assistant works for one brand: its tier, checks and budget. Administrators only; the server refuses anyone else. */
+export function BrandAssistant({ profileId }: { profileId: string }) {
   const [data, setData] = useState<BrandAssistantView | null>(null);
   const [edit, setEdit] = useState<Partial<Settings>>({});
   // the amount as typed, so that "25." can be on the way to "25.50"
@@ -48,55 +51,62 @@ export function BrandAssistant({ profileId, brandName }: { profileId: string; br
       <SaveBar dirty={dirty} busy={busy} problem={problem ?? error}
         onSave={() => { if (!problem) void change(() => api.saveBrandAssistant(profileId, value), "Assistant saved", "Assistant not saved"); }}
         onCancel={clear}
-        extra={data.saved && !dirty ? <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => void change(() => api.resetBrandAssistant(profileId), "Defaults restored", "Not restored")}>Use defaults</Button> : undefined} />
+        extra={data.saved && !dirty ? <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void change(() => api.resetBrandAssistant(profileId), "Defaults restored", "Not restored")}>Use defaults</Button> : undefined} />
     }>
-      <div className="space-y-4">
-        <p className="text-sm text-muted-foreground">For <span className="font-medium text-foreground">{brandName}</span>.</p>
-        {data.tierGone && <Alert><CircleAlert aria-hidden /><AlertDescription>The saved tier is no longer offered. {tier?.name ?? "The first"} is used.</AlertDescription></Alert>}
-        <FormSection title="Tier" about="Stronger models cost more. New conversations use it.">
-          <div className="space-y-1">
-            <Label htmlFor="ba-tier">Tier</Label>
-            <Select value={value.tier} onValueChange={(v) => set("tier", v)}>
-              <SelectTrigger id="ba-tier" className="w-48"><SelectValue /></SelectTrigger>
-              <SelectContent>{data.tiers.map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent>
+      {data.tierGone && <Alert className="mb-5"><CircleAlert aria-hidden /><AlertDescription>The saved tier is no longer offered. {tier?.name ?? "The first"} is used.</AlertDescription></Alert>}
+      <FormSection title="Tier" about="Which models write for this brand. Stronger ones cost more. New conversations use it.">
+        <RadioGroup aria-label="Tier" value={value.tier} onValueChange={(v) => set("tier", v)} className="gap-3 @xl:grid-cols-3">
+          {data.tiers.map((t) => (
+            <label key={t.id} className={cn("flex flex-col gap-3 rounded-lg border p-3", value.tier === t.id ? "border-brand ring-1 ring-brand" : "border-border", t.offered ? "cursor-pointer hover:border-brand/60" : "cursor-not-allowed bg-muted/40")}>
+              <span className="flex items-center gap-2">
+                <RadioGroupItem value={t.id} aria-label={t.name} disabled={!t.offered} />
+                <span className="text-sm font-semibold">{t.name}</span>
+                {!t.offered && <Badge variant="outline" className="ml-auto whitespace-nowrap">Not set up</Badge>}
+              </span>
+              {t.about && <span className="text-xs text-muted-foreground">{t.about}</span>}
+              {!!t.models.length && (
+                <dl className="mt-auto space-y-1 border-t border-border pt-2 text-xs">
+                  {t.models.map((m) => (
+                    <div key={m.role} className="flex justify-between gap-2">
+                      <dt className="text-muted-foreground">{roleName(m.role)}</dt>
+                      <dd className="text-right font-medium">{m.model.replace(/^Claude /, "")}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </label>
+          ))}
+        </RadioGroup>
+      </FormSection>
+      <FormSection title="Checks" about="A grader reads each first draft and may send it back.">
+        <div className="flex items-center gap-3">
+          <Switch id="ba-checks" checked={value.checks} onCheckedChange={(v) => set("checks", v)} />
+          <Label htmlFor="ba-checks">Check first drafts</Label>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="ba-rounds">Rounds at most</Label>
+          <Select value={String(value.rounds)} disabled={!value.checks} onValueChange={(v) => set("rounds", Number(v))}>
+            <SelectTrigger id="ba-rounds" className="w-40"><SelectValue /></SelectTrigger>
+            <SelectContent>{ROUND_CHOICES.map((n) => <SelectItem key={n} value={String(n)}>{n}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+      </FormSection>
+      <FormSection title="Budget" optional about="What the assistant may cost this brand in a calendar month.">
+        <BudgetBar budget={data.budget} className="max-w-md" />
+        <div className="flex flex-wrap gap-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="ba-month">Monthly budget (USD)</Label>
+            <Input id="ba-month" inputMode="decimal" className="w-40" placeholder="None" value={amount ?? amountText(value.monthCents)} onChange={(e) => { setError(null); setAmount(e.target.value); }} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="ba-alert">Alert at</Label>
+            <Select value={String(value.alertPercent)} disabled={!(value.monthCents > 0)} onValueChange={(v) => set("alertPercent", Number(v))}>
+              <SelectTrigger id="ba-alert" className="w-40"><SelectValue /></SelectTrigger>
+              <SelectContent>{withValue(ALERT_CHOICES, value.alertPercent).map((n) => <SelectItem key={n} value={String(n)}>{n}%</SelectItem>)}</SelectContent>
             </Select>
           </div>
-          {!!tier?.models?.length && (
-            <dl className="grid grid-cols-[9rem_1fr] gap-y-1 text-xs">
-              {tier.models.map((m) => [<dt key={`${m.role} role`} className="text-muted-foreground">{m.role}</dt>, <dd key={m.role}>{m.model}</dd>])}
-            </dl>
-          )}
-        </FormSection>
-        <FormSection title="Checks" about="A grader reads each first draft and may send it back.">
-          <div className="flex items-center gap-3">
-            <Switch id="ba-checks" checked={value.checks} onCheckedChange={(v) => set("checks", v)} />
-            <Label htmlFor="ba-checks">Check first drafts</Label>
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="ba-rounds">Rounds at most</Label>
-            <Select value={String(value.rounds)} disabled={!value.checks} onValueChange={(v) => set("rounds", Number(v))}>
-              <SelectTrigger id="ba-rounds" className="w-28"><SelectValue /></SelectTrigger>
-              <SelectContent>{ROUND_CHOICES.map((n) => <SelectItem key={n} value={String(n)}>{n}</SelectItem>)}</SelectContent>
-            </Select>
-          </div>
-        </FormSection>
-        <FormSection title="Budget" optional about="What the assistant may cost in a calendar month.">
-          <BudgetBar budget={data.budget} />
-          <div className="flex flex-wrap gap-4">
-            <div className="space-y-1">
-              <Label htmlFor="ba-month">Monthly budget (USD)</Label>
-              <Input id="ba-month" inputMode="decimal" className="w-32" placeholder="None" value={amount ?? amountText(value.monthCents)} onChange={(e) => { setError(null); setAmount(e.target.value); }} />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="ba-alert">Alert at</Label>
-              <Select value={String(value.alertPercent)} disabled={!(value.monthCents > 0)} onValueChange={(v) => set("alertPercent", Number(v))}>
-                <SelectTrigger id="ba-alert" className="w-28"><SelectValue /></SelectTrigger>
-                <SelectContent>{withValue(ALERT_CHOICES, value.alertPercent).map((n) => <SelectItem key={n} value={String(n)}>{n}%</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-          </div>
-        </FormSection>
-      </div>
+        </div>
+      </FormSection>
     </Pane>
   );
 }

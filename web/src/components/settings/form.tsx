@@ -3,27 +3,31 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 /*
  * What every settings form is made of, so that they look and answer alike: sections, one bar with Cancel and Save, and
  * a message saying whether it worked.
  */
 
-/** A group of fields under a heading. `optional` says it may be left empty. */
+/**
+ * A group of fields: its name and a line about it on the left, the fields on the right; one above the other where there
+ * is no room. `optional` says it may be left empty. Sections are ruled off from each other.
+ */
 export function FormSection({ title, optional, about, children }: { title: string; optional?: boolean; about?: ReactNode; children: ReactNode }) {
   const id = useId();
   return (
-    <Card role="group" aria-labelledby={id}>
-      <CardHeader>
-        <div className="flex items-center gap-2">
-          <CardTitle id={id}>{title}</CardTitle>
-          {optional && <Badge variant="outline">Optional</Badge>}
+    <section role="group" aria-labelledby={id} className="@container border-b border-border py-6 first:pt-0 last:border-b-0 last:pb-0">
+      <div className="grid gap-x-8 gap-y-4 @2xl:grid-cols-[15rem_minmax(0,1fr)]">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <h4 id={id} className="text-sm font-semibold">{title}</h4>
+            {optional && <Badge variant="outline">Optional</Badge>}
+          </div>
+          {about && <p className="text-[13px] leading-snug text-muted-foreground">{about}</p>}
         </div>
-        {about && <CardDescription>{about}</CardDescription>}
-      </CardHeader>
-      <CardContent className="space-y-3">{children}</CardContent>
-    </Card>
+        <div className="min-w-0 space-y-4">{children}</div>
+      </div>
+    </section>
   );
 }
 

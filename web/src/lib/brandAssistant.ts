@@ -7,17 +7,24 @@ export interface BrandAssistant {
   monthCents: number;
   alertPercent: number;
 }
-export interface Tier { id: string; name: string; models?: { role: string; model: string }[] }
+/** A tier: what it is called, who writes with which model, and whether the assistant offers it. */
+export interface Tier { id: string; name: string; about?: string; offered: boolean; models: { role: string; model: string }[] }
 /** Where a monthly amount stands. `level` is "alert" past the alert percentage and "used" when nothing is left. */
 export interface BudgetStatus { month: string; monthCents: number; spentCents: number; alertPercent?: number; level?: "alert" | "used" }
 export interface BrandAssistantView { settings: BrandAssistant; defaults: BrandAssistant; saved: boolean; tiers: Tier[]; tierGone?: string; budget: BudgetStatus }
 /** The server's own rules for the assistant, across every brand. */
 export interface AssistantSettings { monthCents: number }
-export interface AssistantView { settings: AssistantSettings; defaults: AssistantSettings; saved: boolean; budget: BudgetStatus }
+export interface AssistantView { settings: AssistantSettings; defaults: AssistantSettings; saved: boolean; budget: BudgetStatus; tiers: Tier[] }
 export const MAX_SERVER_MONTH_CENTS = 10000000;
 
 /** How much of the amount is spent, from 0 to 100, for a bar. */
 export const spentShare = (b: BudgetStatus) => (b.monthCents > 0 ? Math.min(100, Math.round((b.spentCents * 100) / b.monthCents)) : 0);
+
+const ROLE_LABELS: Record<string, string> = { coordinator: "Coordinator", post: "Posts", article: "Articles", greeting: "Greetings" };
+/** A role as the screen says it; one the app does not know is shown as it came. */
+export const roleName = (role: string) => ROLE_LABELS[role] ?? role;
+/** The roles of these tiers, in the order they first appear. */
+export const tierRoles = (tiers: Tier[]) => [...new Set(tiers.flatMap((t) => t.models.map((m) => m.role)))];
 
 export const ROUND_CHOICES = [1, 2, 3, 4, 5] as const;
 export const ALERT_CHOICES = [50, 60, 70, 75, 80, 85, 90, 95] as const;

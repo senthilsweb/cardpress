@@ -39,7 +39,7 @@ func TestTheTierList(t *testing.T) {
 	}
 }
 
-// An assistant that brings no house style has the database's default guides, which a brand can save with changes; its
+// The database's default guides are there even for an assistant that brings no house style, which a brand can save with changes; its
 // writers are said not to read guides yet.
 func TestTheDefaultGuides(t *testing.T) {
 	c, ctx := newChat(t, &spyAgent{}, &fakeFetcher{}), context.Background()
@@ -62,7 +62,11 @@ func TestTheDefaultGuides(t *testing.T) {
 	if _, err := guided.db.Exec(`INSERT INTO profiles (id, owner_id, data, position, updated_at) VALUES ('p', '', '{}', 0, '')`); err != nil {
 		t.Fatal(err)
 	}
-	if v, err = guided.Guides(ctx, "p"); err != nil || !v.Followed || v.Guides[0].Ours != "Our style." || v.Guides[1].Ours == "" {
+	if _, err := guided.db.Exec(`DELETE FROM assistant_guide_defaults WHERE kind = 'post'`); err != nil {
+		t.Fatal(err)
+	}
+	// the assistant's own is shown only where the database has none
+	if v, err = guided.Guides(ctx, "p"); err != nil || !v.Followed || v.Guides[0].Ours != "Our style." || !strings.HasPrefix(v.Guides[1].Ours, "# Writing guide") {
 		t.Fatalf("%v %+v", err, v)
 	}
 }

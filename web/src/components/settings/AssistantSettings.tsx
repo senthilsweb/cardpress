@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Pane } from "@/components/ui/pane";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api, type ApiInfo } from "@/lib/api";
-import { amountCents, amountText, MAX_SERVER_MONTH_CENTS, type AssistantView } from "@/lib/brandAssistant";
+import { amountCents, amountText, MAX_SERVER_MONTH_CENTS, roleName, tierRoles, type AssistantView, type Tier } from "@/lib/brandAssistant";
 import { BudgetBar } from "./BudgetBar";
 import { attempt, FormSection, reason, SaveBar } from "./form";
 import { useUnsaved } from "./guard";
 
-/** Whether the assistant is connected (set up on the server; read only), and what every brand together may spend. */
+/** Whether the assistant is connected (set up on the server; read only), what every brand together may spend, and what each tier means. */
 export function AssistantSettings() {
   const [info, setInfo] = useState<ApiInfo | null>(null);
   const [data, setData] = useState<AssistantView | null>(null);
@@ -42,31 +44,58 @@ export function AssistantSettings() {
       <SaveBar dirty={dirty} busy={busy} problem={problem ?? error}
         onSave={() => { if (!problem) void change(() => api.saveAssistant({ monthCents: cents }), "Assistant saved", "Assistant not saved"); }}
         onCancel={() => { setAmount(null); setError(null); }}
-        extra={data.saved && !dirty ? <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => void change(api.resetAssistant, "Defaults restored", "Not restored")}>Use defaults</Button> : undefined} />
+        extra={data.saved && !dirty ? <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void change(api.resetAssistant, "Defaults restored", "Not restored")}>Use defaults</Button> : undefined} />
     ) : undefined}>
-      <div className="space-y-4 text-sm">
-        {error && !data && <p role="alert" className="text-destructive">{error}</p>}
-        {!info && !error && <p className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</p>}
-        {info && (
-          <dl className="grid grid-cols-[8rem_1fr] gap-y-2">
+      {error && !data && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {!info && !error && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</p>}
+      {info && (
+        <FormSection title="Connection" about="Set up on the server. It works for administrators, in their own brands.">
+          <dl className="grid grid-cols-[8rem_1fr] items-center gap-y-3 text-sm">
             <dt className="text-muted-foreground">Status</dt>
-            <dd>{agent?.ready ? <span className="font-medium text-brand">Connected</span> : "Not set up"}</dd>
+            <dd><Badge variant={agent?.ready ? "brand" : "outline"}>{agent?.ready ? "Connected" : "Not set up"}</Badge></dd>
             <dt className="text-muted-foreground">Name</dt><dd>{agent?.name ?? "None"}</dd>
             <dt className="text-muted-foreground">Server</dt><dd>{info.name} {info.version}</dd>
           </dl>
-        )}
-        <p className="text-xs text-muted-foreground">The assistant is set up on the server. It works for administrators, in their own brands.</p>
-        {data && (
-          <FormSection title="Budget" optional about="What every brand together may cost in a calendar month.">
-            <BudgetBar budget={data.budget} />
-            <div className="space-y-1">
+        </FormSection>
+      )}
+      {data && (
+        <>
+          <FormSection title="Server budget" optional about="What every brand together may cost in a calendar month. Each brand's own is under Brand assistant.">
+            <BudgetBar budget={data.budget} className="max-w-md" />
+            <div className="space-y-1.5">
               <Label htmlFor="as-month">Monthly budget (USD)</Label>
-              <Input id="as-month" inputMode="decimal" className="w-32" placeholder="None" value={amount ?? amountText(data.settings.monthCents)} onChange={(e) => { setError(null); setAmount(e.target.value); }} />
+              <Input id="as-month" inputMode="decimal" className="w-40" placeholder="None" value={amount ?? amountText(data.settings.monthCents)} onChange={(e) => { setError(null); setAmount(e.target.value); }} />
             </div>
-            <p className="text-xs text-muted-foreground">Each brand's own budget is under Brand assistant.</p>
           </FormSection>
-        )}
-      </div>
+          <FormSection title="Tiers" about="Which model does what. A brand's tier is chosen under Brand assistant.">
+            <TierTable tiers={data.tiers} />
+          </FormSection>
+        </>
+      )}
     </Pane>
+  );
+}
+
+function TierTable({ tiers }: { tiers: Tier[] }) {
+  const roles = tierRoles(tiers);
+  return (
+    <Table aria-label="Tiers">
+      <TableHeader>
+        <TableRow className="hover:bg-transparent">
+          <TableHead>Tier</TableHead>
+          {roles.map((r) => <TableHead key={r}>{roleName(r)}</TableHead>)}
+          <TableHead>Status</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {tiers.map((t) => (
+          <TableRow key={t.id}>
+            <TableCell className="font-medium">{t.name}</TableCell>
+            {roles.map((r) => <TableCell key={r} className="whitespace-nowrap text-[13px]">{t.models.find((m) => m.role === r)?.model ?? "–"}</TableCell>)}
+            <TableCell><Badge variant={t.offered ? "brand" : "outline"} className="whitespace-nowrap">{t.offered ? "Available" : "Not set up"}</Badge></TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }

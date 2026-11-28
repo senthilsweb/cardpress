@@ -56,7 +56,7 @@ export function AppearanceSettings() {
 
   return (
     <Pane footer={<SaveBar dirty={dirty} busy={busy} problem={error} onSave={() => void save()} onCancel={() => { setPicked({}); setError(null); }} />}>
-      <div className="space-y-4">
+      <div>
         <FormSection title="Theme" about="Card colours come from the brand, not from the theme.">
           <RadioGroup aria-label="Theme" value={theme} onValueChange={(v) => setPicked((p) => ({ ...p, theme: v as ThemeId }))} className="grid-cols-2 gap-3 sm:grid-cols-4">
             {THEMES.map((t) => (

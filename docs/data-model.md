@@ -97,7 +97,7 @@ A job is a snapshot: its `body`, `hashtags`, `alt_text` and `image` are copied w
 | `assistant_models` | 0034 | `id`, `name`: the models and what people read. Master data; no screen changes it |
 | `assistant_tiers` | 0034 | `id`, `name`, `about`, `position`: what each tier is called |
 | `assistant_tier_models` | 0034 | `tier_id`, `role` (`coordinator`, `post`, `article`, `greeting`; PK together), `model_id` |
-| `assistant_guide_defaults` | 0034 | `kind` (PK), `body`: the guide a brand starts from; the assistant's own is shown instead when it has one |
+| `assistant_guide_defaults` | 0034 | `kind` (PK), `body`: the guide a brand starts from; the assistant's own is shown only where there is none |
 | `proposals` | 0005 | `id` (PK), `conversation_id`, `message_id`, `kind`, `title`, `body`, `hashtags`, `alt_text`, `rationale`, `status` (`pending`, `approved`, `rejected`), `edited`, `original`, `draft_id`, `created_at`, `decided_at` |
 
 ### Outside agents

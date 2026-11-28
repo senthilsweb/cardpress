@@ -36,21 +36,21 @@ On Fly, a file path on your machine does not exist there: give the manifest as a
 
 ## Settings for each brand
 
-Under **Settings → Brand assistant** an administrator sets, for the open brand:
+Under **Settings → AI Assistant → Brand assistant** an administrator sets, for the brand picked there (the open one to begin with):
 
 | Setting | What it does | Default |
 |---|---|---|
-| Tier | The set of agents new conversations use: the same work on other models. The tiers are the manifest's | the first (Standard) |
+| Tier | The set of agents new conversations use: the same work on other models. The tiers on offer are the manifest's; their names and models as shown are [database tables](data-model.md) | the first (Standard) |
 | Check first drafts, rounds | Whether a first draft is graded, and how often it may be sent back (1 to 5) | on, 3 |
 | Monthly budget, alert | What the brand may cost in a calendar month (UTC), and when to warn | none, 80% |
 
-**Settings → Assistant** has a monthly budget for the whole server (all brands share one API key).
+**AI Assistant → Overview** has a monthly budget for the whole server (all brands share one API key).
 
 **How a budget is kept.** The cost is the list price Managed Agents reports, added to a monthly ledger with each reply, including one that failed or was stopped. With nothing left, a request is refused (HTTP 402). Otherwise the session's spending limit is set to what is left before each request, so the service stops the agent there; the request that crosses the limit still completes, so a month can end slightly over. The alert and the used-up notice are given once a month, in the chat and in the security log.
 
 ## Writing guides
 
-Under **Settings → Writing guides** the brand's owner or an administrator writes, in Markdown, how posts, articles and greetings are to be written. A guide takes the place of the agents' house style for that kind. The record format, limits, tools and safety rules stay.
+Under **Settings → AI Assistant → Writing guides** the brand's owner or an administrator writes, in Markdown, how posts, articles and greetings are to be written. A guide takes the place of the agents' house style for that kind. The record format, limits, tools and safety rules stay.
 
 - Rules on saving: at most 8,000 characters; no HTML or tags, code blocks, pictures, hidden characters, links other than web addresses, or names of the studio's tools.
 - With the agent set up, a small model (Claude Haiku) also reads a new guide and refuses anything but how to write. If it cannot be reached, the guide is not saved. The check costs a fraction of a cent and is not counted against a budget.

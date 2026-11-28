@@ -46,4 +46,4 @@ Bolts 1 to 4 and 6 need only CardPress. Bolts 5 and 7 change the agent repositor
 
 ## Release
 - [x] Deploy CardPress: v0.6.1, 2026-11-28 17:24 UTC (PR #37; migrations 0029 to 0033)
-- [ ] Apply the agents and set the new manifest (ask first)
+- [x] Apply the agents and set the new manifest: 2026-11-28 17:43 UTC (coordinator version 10, manifest version 7 with three tiers)

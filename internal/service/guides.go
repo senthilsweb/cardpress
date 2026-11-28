@@ -30,8 +30,8 @@ type Guide struct {
 	Version   int    `json:"version"`
 	UpdatedAt string `json:"updatedAt,omitempty"`
 	UpdatedBy string `json:"updatedBy,omitempty"`
-	// Ours is the default guide, which the brand's guide replaces: the assistant's own, or the one in the database. Fixed
-	// are the rules that stay, empty when the assistant does not say.
+	// Ours is the default guide, which the brand's guide replaces: the database's, or the assistant's own where the
+	// database has none. Fixed are the rules that stay, empty when the assistant does not say.
 	Ours  string `json:"ours,omitempty"`
 	Fixed string `json:"fixed,omitempty"`
 }
@@ -136,10 +136,12 @@ func (c *Chat) Guides(ctx context.Context, profileID string) (GuidesView, error)
 			return v, err
 		}
 		g.Ours, g.Fixed = bases[kind].Ours, bases[kind].Fixed
-		if g.Ours == "" {
-			if g.Ours, err = c.guideDefault(ctx, kind); err != nil {
-				return v, err
-			}
+		def, err := c.guideDefault(ctx, kind)
+		if err != nil {
+			return v, err
+		}
+		if def != "" {
+			g.Ours = def
 		}
 		v.Guides = append(v.Guides, g)
 	}

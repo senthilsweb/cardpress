@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, Check, ExternalLink, Eye, EyeOff, Loader2, Lock, PlugZap, Trash2, X } from "lucide-react";
 import { Pane } from "@/components/ui/pane";
 import { useUnsaved } from "@/components/settings/guard";
-import { SaveBar } from "@/components/settings/form";
+import { FormSection, SaveBar } from "@/components/settings/form";
 import { toast } from "sonner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -67,7 +67,7 @@ function NetworkFields({ net, edits, setEdit, canStore, busy, onRemove }: {
   };
 
   return (
-    <div className="space-y-4 pt-4">
+    <div className="max-w-2xl space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant={net.complete ? "brand" : "outline"}>{status}</Badge>
         {!net.testable && <Badge variant="outline">Publishing not yet supported</Badge>}
@@ -197,9 +197,9 @@ export function SocialSettings({ profileId, brandName, onChanged }: { profileId:
       footer={footer}
       tabs={view && (
         <Tabs value={net?.id} onValueChange={setActive}>
-          <TabsList className="grid w-full max-w-sm grid-cols-3">
+          <TabsList variant="line" aria-label="Networks">
             {view.networks.map((n) => (
-              <TabsTrigger key={n.id} value={n.id}>
+              <TabsTrigger variant="line" key={n.id} value={n.id}>
                 {n.name}
                 {dirtyOf(n) && <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-label="unsaved changes" />}
               </TabsTrigger>
@@ -210,9 +210,6 @@ export function SocialSettings({ profileId, brandName, onChanged }: { profileId:
     >
       <div>
         <span ref={top} />
-        <p className="text-xs leading-snug text-muted-foreground">
-          Accounts for <b className="text-foreground">{brandName}</b>. Stored encrypted; only the last four characters are shown.
-        </p>
         {loadError && (
           <div role="alert" className="space-y-2 pt-4 text-sm">
             <p className="text-destructive">{loadError}</p>
@@ -231,6 +228,7 @@ export function SocialSettings({ profileId, brandName, onChanged }: { profileId:
         {net && errors[net.id] && <p role="alert" className="mt-4 text-xs text-destructive">{errors[net.id]}</p>}
         {net && results[net.id] && <div className="mt-4"><ResultView r={results[net.id]!} /></div>}
         {net && view && (
+          <FormSection title={net.name} about={<>Accounts for <b className="text-foreground">{brandName}</b>. Stored encrypted; only the last four characters are shown.</>}>
           <NetworkFields
             key={net.id}
             net={net}
@@ -240,6 +238,7 @@ export function SocialSettings({ profileId, brandName, onChanged }: { profileId:
             busy={busy !== null}
             onRemove={(f) => removeField(net, f)}
           />
+          </FormSection>
         )}
       </div>
     </Pane>

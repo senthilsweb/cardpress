@@ -63,7 +63,7 @@ func TestAGuidesVersions(t *testing.T) {
 	}
 	post := func(v GuidesView) Guide { return v.Guides[0] }
 	v, err := c.Guides(ctx, "p")
-	if err != nil || len(v.Guides) != 3 || !v.Checked || v.MaxChars != maxGuideChars || post(v).Ours != "Our style." || post(v).Fixed != "Our rules." || post(v).Version != 0 {
+	if err != nil || len(v.Guides) != 3 || !v.Checked || v.MaxChars != maxGuideChars || !strings.HasPrefix(post(v).Ours, "# Writing guide for LinkedIn posts") || post(v).Fixed != "Our rules." || post(v).Version != 0 {
 		t.Fatalf("%v %+v", err, v)
 	}
 	save := func(body string) (GuidesView, error) { return c.SaveGuide(ctx, "p", "post", body) }

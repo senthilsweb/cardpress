@@ -53,6 +53,7 @@ try {
   if (!server.saved || server.settings.monthCents !== 5000) problems.push(`the server's amount: ${JSON.stringify(server)}`);
 
   await page.goto(`${BASE}/settings/security/`);
+  await page.getByRole("tab", { name: "Log" }).click();
   await page.getByText("Budget used up").first().waitFor();
   await page.getByText("Budget alert").first().waitFor();
 } catch (e) {

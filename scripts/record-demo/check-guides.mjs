@@ -1,4 +1,4 @@
-// Browser check of Settings → Writing guides: start from ours, preview, save, refusal, history and restore.
+// Browser check of Settings → Writing guides: the default text, the three views, save, refusal, history and restore.
 import { BASE, setup } from "./setup.mjs";
 
 const out = process.argv[2] || ".";
@@ -11,8 +11,16 @@ try {
   const text = page.getByLabel("Your guide (Markdown)");
   const preview = page.getByRole("region", { name: "Preview" });
   const save = page.getByRole("button", { name: "Save", exact: true });
-  await page.getByRole("button", { name: "Start from ours" }).click();
+  // the default text is there to begin with, in the editor alone; leaving it alone is no change
+  await text.waitFor();
+  if (!(await text.inputValue()).startsWith("# Writing guide for LinkedIn posts")) problems.push("the default guide is not shown");
+  if (await preview.count()) problems.push("the preview is open to begin with");
+  if (await save.isEnabled()) problems.push("the untouched default can be saved");
+  await page.screenshot({ path: `${out}/guides-default.png` });
+  await page.getByRole("radio", { name: "Preview" }).click();
   await preview.getByRole("heading", { name: "Voice" }).waitFor();
+  if (await text.count()) problems.push("the editor stays in the preview view");
+  await page.getByRole("radio", { name: "Split" }).click();
   await text.fill("## Audience\nData engineers and their managers.\n\n## Voice\n- Plain and direct.\n- **No** hype words.\n\n<img src=x onerror=alert(1)>");
   if (await preview.locator("img").count()) problems.push("the preview made HTML");
   await save.click();
@@ -32,7 +40,8 @@ try {
   await save.click();
   await page.getByRole("alert").filter({ hasText: "did not accept" }).first().waitFor();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
-  if (await text.inputValue() !== "") problems.push("cancel did not put back");
+  if ((await text.inputValue()).includes("REFUSE")) problems.push("cancel did not put back");
+  await page.screenshot({ path: `${out}/guides-split.png` });
 
   await page.getByRole("tab", { name: /Posts/ }).click();
   await text.fill("## Voice\nShort.");
@@ -46,10 +55,15 @@ try {
   await page.getByText("Version 1 restored").waitFor();
   let got = await api("GET", "/profiles/templrpress/guides");
   if (got.guides[0].version !== 3 || !got.guides[0].body.startsWith("## Audience")) problems.push(`restore: ${JSON.stringify(got.guides[0])}`);
-  await page.getByRole("button", { name: "Use our style" }).click();
-  await page.getByText("Our style is used again").waitFor();
+  await page.getByRole("button", { name: "Use default" }).click();
+  await page.getByText("The default guide is used again").waitFor();
   got = await api("GET", "/profiles/templrpress/guides");
-  if (got.guides[0].body !== "") problems.push("our style is not used again");
+  if (got.guides[0].body !== "") problems.push("the default is not used again");
+
+  // another brand is chosen on the page, and the open brand stays
+  await page.getByRole("combobox", { name: "Brand" }).click();
+  await page.screenshot({ path: `${out}/guides-brands.png` });
+  await page.keyboard.press("Escape");
 
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto(`${BASE}/settings/guides/`);

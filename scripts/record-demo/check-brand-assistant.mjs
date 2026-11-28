@@ -36,6 +36,7 @@ try {
 
   // the log names it
   await page.goto(`${BASE}/settings/security/`);
+  await page.getByRole("tab", { name: "Log" }).click();
   await page.getByText("Assistant changed").first().waitFor();
 
   // phone width

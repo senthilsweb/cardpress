@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import { Check, Copy, KeyRound, Loader2, Trash2 } from "lucide-react";
+import { Check, Copy, KeyRound, Loader2, Plus, Trash2 } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { HeaderActions } from "@/components/ui/panel-dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { attempt, FormSection, SaveBar } from "@/components/settings/form";
 import { Button } from "@/components/ui/button";
 import { Pane } from "@/components/ui/pane";
@@ -63,8 +66,8 @@ export function AccountSettings({ parts }: { parts: Part[] }) {
     <Pane
       tabs={parts.length > 1 && (
         <Tabs value={tab} onValueChange={(v) => { setTab(v); setError(null); }}>
-          <TabsList className="grid w-full max-w-sm" style={{ gridTemplateColumns: `repeat(${parts.length}, minmax(0, 1fr))` }}>
-            {parts.map((p) => <TabsTrigger key={p} value={p}>{PART_LABEL[p]}</TabsTrigger>)}
+          <TabsList variant="line">
+            {parts.map((p) => <TabsTrigger variant="line" key={p} value={p}>{PART_LABEL[p]}</TabsTrigger>)}
           </TabsList>
         </Tabs>
       )}
@@ -75,7 +78,7 @@ export function AccountSettings({ parts }: { parts: Part[] }) {
           : null}
     >
       <Tabs value={tab}>
-        <TabsContent value="profile" className="mt-0 space-y-4">
+        <TabsContent value="profile" className="mt-0">
           <FormSection title="Name" about={`Role: ${roleLabel(user)}. An administrator can change your email or role.`}>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5"><Label htmlFor="as-first">First name</Label><Input id="as-first" required value={f.firstName} onChange={(e) => setF({ ...f, firstName: e.target.value })} /></div>
@@ -110,6 +113,8 @@ function KeysPanel({ open }: { open: boolean }) {
   const [confirm, setConfirm] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const closeForm = () => { setAdding(false); setName(""); setError(null); };
   const load = async () => { try { setKeys((await api.apiKeys()).keys); } catch (e) { setError(e instanceof Error ? e.message : "Could not load the keys"); } };
   useEffect(() => { if (open) { setFresh(null); setError(null); void load(); } }, [open]);
   useUnsaved(!!fresh && !copied, "The new key is not shown again. Leave without copying it?");
@@ -117,7 +122,7 @@ function KeysPanel({ open }: { open: boolean }) {
 
   const create = async () => {
     setBusy(true); setError(null);
-    setError((await attempt(async () => { setFresh(await api.createApiKey(name)); setName(""); setCopied(false); await load(); }, "Key created. Copy it now.", "Key not created")) ?? null);
+    setError((await attempt(async () => { setFresh(await api.createApiKey(name)); setName(""); setAdding(false); setCopied(false); await load(); }, "Key created. Copy it now.", "Key not created")) ?? null);
     setBusy(false);
   };
   const revoke = async (k: ApiKey) => {
@@ -130,16 +135,28 @@ function KeysPanel({ open }: { open: boolean }) {
 
   return (
     <div className="space-y-4">
-      <FormSection title="New key" about="Scope: Editor. A key acts as you, on your own work.">
-        <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); void create(); }}>
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <Label htmlFor="key-name">Name</Label>
-            <Input id="key-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Such as My agent" maxLength={60} />
-          </div>
-          <Button type="submit" variant="gold" size="sm" className="mb-0.5" disabled={busy || !name.trim()}>{busy ? <Loader2 className="animate-spin" /> : <KeyRound />} Create key</Button>
-        </form>
-      </FormSection>
-      {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
+      <HeaderActions><Button size="sm" variant="gold" onClick={() => { setError(null); setAdding(true); }}><Plus /> Create key</Button></HeaderActions>
+      <p className="text-[13px] text-muted-foreground">Scope: Editor. A key acts as you, on your own work.</p>
+      <Dialog open={adding} onOpenChange={(o) => { if (!o) closeForm(); }}>
+        <DialogContent className="max-w-md">
+          <form className="flex min-h-0 flex-col" onSubmit={(e) => { e.preventDefault(); void create(); }}>
+            <DialogHeader>
+              <DialogTitle>Create key</DialogTitle>
+              <DialogDescription>Name it after what will use it.</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-1.5 px-5 py-4">
+              <Label htmlFor="key-name">Name</Label>
+              <Input id="key-name" autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Such as My agent" maxLength={60} />
+              {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
+            </div>
+            <DialogFooter>
+              <Button type="button" size="sm" variant="cancel" onClick={closeForm}>Cancel</Button>
+              <Button type="submit" size="sm" variant="gold" disabled={busy || !name.trim()}>{busy ? <Loader2 className="animate-spin" /> : <KeyRound />} Create key</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+      {error && !adding && <p role="alert" className="text-xs text-destructive">{error}</p>}
       {fresh && (
         <div className="space-y-2 rounded-md border border-brand/40 bg-brand/5 p-3" role="status">
           <p className="text-xs font-medium">Copy the key now. It is not shown again.</p>
@@ -151,17 +168,22 @@ function KeysPanel({ open }: { open: boolean }) {
         </div>
       )}
       {!keys ? <p className="text-sm text-muted-foreground">Loading…</p> : keys.length === 0 ? <p className="text-sm text-muted-foreground">No keys yet.</p> : (
-        <ul className="divide-y divide-border rounded-md border border-border" aria-label="Your keys">
-          {keys.map((k) => (
-            <li key={k.id} className="flex items-center gap-2 p-3">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{k.name}</p>
-                <p className="truncate text-xs text-muted-foreground"><code>{k.prefix}…</code> · {k.scope} · made {formatInZone(k.createdAt)} · {k.lastUsedAt ? `used ${formatInZone(k.lastUsedAt)}` : "never used"}</p>
-              </div>
-              <Button size="sm" variant={confirm === k.id ? "destructive" : "ghost"} disabled={busy} onClick={() => void revoke(k)}><Trash2 /> {confirm === k.id ? "Confirm" : "Revoke"}</Button>
-            </li>
-          ))}
-        </ul>
+        <Table aria-label="Your keys">
+          <TableHeader>
+            <TableRow className="hover:bg-transparent"><TableHead>Name</TableHead><TableHead>Key</TableHead><TableHead className="max-sm:hidden">Made</TableHead><TableHead className="max-sm:hidden">Last used</TableHead><TableHead className="w-28"><span className="sr-only">Actions</span></TableHead></TableRow>
+          </TableHeader>
+          <TableBody>
+            {keys.map((k) => (
+              <TableRow key={k.id}>
+                <TableCell className="font-medium">{k.name}</TableCell>
+                <TableCell><code className="text-xs">{k.prefix}…</code></TableCell>
+                <TableCell className="text-xs text-muted-foreground max-sm:hidden">{formatInZone(k.createdAt)}</TableCell>
+                <TableCell className="text-xs text-muted-foreground max-sm:hidden">{k.lastUsedAt ? formatInZone(k.lastUsedAt) : "Never"}</TableCell>
+                <TableCell className="text-right"><Button size="sm" variant={confirm === k.id ? "destructive" : "outline"} disabled={busy} onClick={() => void revoke(k)}><Trash2 /> {confirm === k.id ? "Confirm" : "Revoke"}</Button></TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       )}
     </div>
   );
