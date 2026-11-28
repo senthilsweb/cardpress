@@ -1,6 +1,6 @@
 # Sign-in kept in memory, and the prompt cache measured
 
-**Status:** proposed by the owner on 2026-11-28; built, not released.
+**Status:** proposed by the owner on 2026-11-28; built; released in v0.6.1 on 2026-11-28.
 
 ## Asked for
 When a person has signed in, keep what is known about them so it is not queried every time; and the prompt cache.

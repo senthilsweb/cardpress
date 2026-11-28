@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"database/sql"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -26,7 +27,35 @@ func profileHead(raw json.RawMessage) (string, error) {
 	if len(raw) > maxDocBytes {
 		return "", invalid("the profile is too large")
 	}
+	if err := checkLogo(raw); err != nil {
+		return "", err
+	}
 	return head.ID, nil
+}
+
+// maxLogoChars is the most a logo kept as base64 in a brand's record may be, with room above what the app makes.
+const maxLogoChars = 1 << 20
+
+// checkLogo holds a logo that is kept in the record: a PNG, JPEG or WebP data address of a modest size. A logo that is
+// a library picture or an address is left to the rules for those.
+func checkLogo(raw json.RawMessage) error {
+	var p struct {
+		Logo string `json:"logoImage"`
+	}
+	if json.Unmarshal(raw, &p) != nil || !strings.HasPrefix(p.Logo, "data:") {
+		return nil
+	}
+	kind, body, ok := strings.Cut(p.Logo, ";base64,")
+	if !ok || (kind != "data:image/png" && kind != "data:image/jpeg" && kind != "data:image/webp") {
+		return invalid("a logo is a PNG, JPEG or WebP picture")
+	}
+	if len(p.Logo) > maxLogoChars {
+		return invalid("the logo is too large")
+	}
+	if _, err := base64.StdEncoding.DecodeString(body); err != nil {
+		return invalid("the logo is not a picture that can be read")
+	}
+	return nil
 }
 
 // CreateProfile adds a new brand at the end. The caller builds the profile (blank, or a copy of another brand's identity,

@@ -45,7 +45,7 @@ export function BrandLook({ profiles, id, design: savedDesign, onBack, onChanged
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 items-center gap-2 border-b border-border px-5 pb-3 max-sm:px-4">
+      <div className="flex shrink-0 items-center gap-2 border-b border-border px-6 py-2 max-sm:px-4">
         <Button variant="ghost" size="sm" onClick={onBack} className="-ml-3 text-muted-foreground"><ArrowLeft /> Brands</Button>
         <h4 className="truncate text-sm font-semibold">{saved.name}</h4>
       </div>
@@ -64,7 +64,7 @@ export function BrandLook({ profiles, id, design: savedDesign, onBack, onChanged
           <ScaledCard design={{ ...design, paletteId: palette.id }} profile={profile} palette={palette} size={sizeById(design.sizeId)} maxW={400} maxH={440} />
         </div>
       </div>
-      <div className="shrink-0 border-t border-border px-5 py-3 max-sm:px-4">
+      <div className="shrink-0 border-t border-border px-6 py-3 max-sm:px-4">
         <SaveBar dirty={dirty} busy={busy} problem={(dirty ? problem : null) ?? error} onSave={() => void save()} onCancel={cancel} />
       </div>
     </div>

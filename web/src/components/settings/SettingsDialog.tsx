@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SecuritySettings } from "./SecuritySettings";
-import { Bot, BotMessageSquare, CircleUser, NotebookPen, KeyRound, Loader2, Paintbrush, Palette, Plug, ShieldCheck, SwatchBook, Users } from "lucide-react";
+import { BotMessageSquare, Gauge, CircleUser, NotebookPen, KeyRound, Loader2, Paintbrush, Palette, Plug, ShieldCheck, SwatchBook, Users } from "lucide-react";
 import { toast } from "sonner";
-import { PanelDialog } from "@/components/ui/panel-dialog";
+import { HeaderActions, PanelDialog } from "@/components/ui/panel-dialog";
+import { BrandPicker } from "./BrandPicker";
 import { Pane } from "@/components/ui/pane";
 import { Button } from "@/components/ui/button";
 import { AccountSettings } from "@/components/studio/AccountSettings";
@@ -28,7 +29,7 @@ import type { Design, Profile } from "@/lib/types";
 
 const ICONS: Record<SettingsSection, React.ReactNode> = {
   account: <CircleUser aria-hidden />, appearance: <SwatchBook aria-hidden />, "api-keys": <KeyRound aria-hidden />, brands: <Palette aria-hidden />,
-  look: <Paintbrush aria-hidden />, social: <Plug aria-hidden />, "brand-assistant": <BotMessageSquare aria-hidden />, guides: <NotebookPen aria-hidden />, users: <Users aria-hidden />, security: <ShieldCheck aria-hidden />, assistant: <Bot aria-hidden />,
+  look: <Paintbrush aria-hidden />, social: <Plug aria-hidden />, "brand-assistant": <BotMessageSquare aria-hidden />, guides: <NotebookPen aria-hidden />, users: <Users aria-hidden />, security: <ShieldCheck aria-hidden />, assistant: <Gauge aria-hidden />,
 };
 
 /** Where the dialog is: a page, and what its address asked for (a new brand, or whose look). */
@@ -58,6 +59,8 @@ export function SettingsHost({ onLeave }: { onLeave?: () => void }) {
   const [query, setQuery] = useState("");
   // the page is drawn again for every move, so a form starts fresh
   const [visit, setVisit] = useState(0);
+  // the brand the assistant's pages are about, once chosen there; the open brand until then
+  const [aiBrand, setAiBrand] = useState<string | undefined>(undefined);
   const holds = useRef(new Holds()).current;
   // the page on screen, for the Back button
   const current = useRef<SettingsSection | undefined>(undefined);
@@ -92,6 +95,7 @@ export function SettingsHost({ onLeave }: { onLeave?: () => void }) {
       leaveRef.current?.();
       window.history.pushState(MARK, "", url);
       setQuery("");
+      setAiBrand(undefined);
       setAt(next);
       setVisit((v) => v + 1);
     } else leaving(() => show(next, url.href));
@@ -165,7 +169,8 @@ export function SettingsHost({ onLeave }: { onLeave?: () => void }) {
           {shown.id === "appearance" && <AppearanceSettings />}
           {shown.id === "api-keys" && <AccountSettings parts={["keys"]} />}
           {(shown.id === "brands" || shown.id === "look" || shown.id === "social" || shown.id === "brand-assistant" || shown.id === "guides") && (
-            <BrandPages section={shown.id} at={at} go={go} onChanged={() => { changed.current = true; }} />
+            <BrandPages section={shown.id} at={at} go={go} onChanged={() => { changed.current = true; }}
+              picked={aiBrand} onPickBrand={(id) => leaving(() => { setAiBrand(id); setVisit((v) => v + 1); })} />
           )}
           {shown.id === "users" && <UsersSettings />}
           {shown.id === "security" && <SecuritySettings />}
@@ -190,7 +195,10 @@ async function readBrands(): Promise<Brands> {
 }
 
 /** The pages about brands. They read the brands from the server, and again after each change. */
-function BrandPages({ section, at, go, onChanged }: { section: "brands" | "look" | "social" | "brand-assistant" | "guides"; at: At; go: (next: At, query?: string) => void; onChanged: () => void }) {
+function BrandPages({ section, at, go, onChanged, picked, onPickBrand }: {
+  section: "brands" | "look" | "social" | "brand-assistant" | "guides"; at: At; go: (next: At, query?: string) => void; onChanged: () => void;
+  picked?: string; onPickBrand: (id: string) => void;
+}) {
   const [brands, setBrands] = useState<Brands | null>(null);
   const [error, setError] = useState<string | null>(null);
   // a copy started from the list
@@ -222,8 +230,17 @@ function BrandPages({ section, at, go, onChanged }: { section: "brands" | "look"
   const current = brands.profiles.find((p) => p.id === brands.activeId) ?? brands.profiles[0];
 
   if (section === "social") return <SocialSettings profileId={current.id} brandName={current.name} onChanged={onChanged} />;
-  if (section === "brand-assistant") return <BrandAssistant key={current.id} profileId={current.id} brandName={current.name} />;
-  if (section === "guides") return <WritingGuides key={current.id} profileId={current.id} brandName={current.name} />;
+  if (section === "brand-assistant" || section === "guides") {
+    const brand = brands.profiles.find((p) => p.id === picked) ?? current;
+    const Page = section === "guides" ? WritingGuides : BrandAssistant;
+    const dots = Object.fromEntries(brands.profiles.map((p) => [p.id, brandColor(p, brands.designs[p.id])]));
+    return (
+      <>
+        <HeaderActions><BrandPicker brands={brands.profiles} colors={dots} value={brand.id} openId={current.id} onChange={onPickBrand} /></HeaderActions>
+        <Page key={brand.id} profileId={brand.id} />
+      </>
+    );
+  }
   if (section === "look") {
     const id = brands.profiles.some((p) => p.id === at.look) ? at.look! : current.id;
     return <BrandLook key={id} profiles={brands.profiles} id={id} design={brands.designs[id]} onBack={() => go({ section: "brands" })} onChanged={() => { onChanged(); void sync(); }} />;

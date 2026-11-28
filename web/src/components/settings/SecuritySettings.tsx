@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Pane } from "@/components/ui/pane";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api } from "@/lib/api";
 import { IDLE_CHOICES, MAX_CHOICES, minutesLabel, securityProblem, withValue, type Security, type SecuritySettings as Settings } from "@/lib/security";
 import { attempt, FormSection, reason, SaveBar } from "./form";
@@ -20,6 +21,7 @@ export function SecuritySettings() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [asking, setAsking] = useState(false); // signing everyone out is confirmed
+  const [tab, setTab] = useState("settings");
 
   const load = useCallback(() => api.security().then(setData).catch((e) => setError(reason(e))), []);
   useEffect(() => { void load(); }, [load]);
@@ -60,13 +62,23 @@ export function SecuritySettings() {
   const problem = dirty ? securityProblem(value) : null;
 
   return (
-    <Pane footer={
+    <Pane
+      tabs={
+        <Tabs value={tab} onValueChange={setTab}>
+          <TabsList variant="line" aria-label="Security">
+            <TabsTrigger variant="line" value="settings">Settings{dirty && <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-label="unsaved changes" />}</TabsTrigger>
+            <TabsTrigger variant="line" value="log">Log</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      }
+      footer={tab === "settings" &&
       <SaveBar dirty={dirty} busy={busy} problem={problem ?? error}
         onSave={() => { if (!problem) void change(() => api.saveSecurity(value), "Security saved", "Security not saved"); }}
         onCancel={() => { setEdit({}); setError(null); }}
-        extra={data.saved && !dirty ? <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => void change(api.resetSecurity, "Defaults restored", "Not restored")}>Use defaults</Button> : undefined} />
+        extra={data.saved && !dirty ? <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void change(api.resetSecurity, "Defaults restored", "Not restored")}>Use defaults</Button> : undefined} />
     }>
-      <div className="space-y-4">
+      {tab === "log" ? <SecurityLog version={data} /> : (
+      <div>
         <FormSection title="Sign-up">
           <div className="flex items-center gap-3">
             <Switch id="sec-signup" checked={value.signupOpen} onCheckedChange={(v) => set("signupOpen", v)} />
@@ -103,8 +115,8 @@ export function SecuritySettings() {
             {number("sec-pause", "pauseMinutes", "Pause (minutes)")}
           </div>
         </FormSection>
-        <SecurityLog version={data} />
       </div>
+      )}
     </Pane>
   );
 }

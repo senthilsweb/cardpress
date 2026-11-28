@@ -45,5 +45,5 @@ Bolts 1 to 4 and 6 need only CardPress. Bolts 5 and 7 change the agent repositor
 - [x] User guide, configuration, data model, MCP, the contract (version 7), `docs/cma-agent.md`
 
 ## Release
-- [ ] Deploy CardPress (ask first)
-- [ ] Apply the agents and set the new manifest (ask first)
+- [x] Deploy CardPress: v0.6.1, 2026-11-28 17:24 UTC (PR #37; migrations 0029 to 0033)
+- [x] Apply the agents and set the new manifest: 2026-11-28 17:43 UTC (coordinator version 10, manifest version 7 with three tiers)

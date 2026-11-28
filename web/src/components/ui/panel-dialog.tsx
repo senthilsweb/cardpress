@@ -1,4 +1,5 @@
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Search } from "lucide-react";
 import { moveTo, tabStop, type PanelGroup, type PanelItem } from "@/lib/panel";
 import { cn } from "@/lib/utils";
@@ -8,6 +9,14 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export type PanelEntry = PanelItem & { icon?: ReactNode };
+
+const HeaderSlot = createContext<HTMLElement | null>(null);
+
+/** A page's own actions, shown at the top right beside its heading. Use it inside a panel dialog. */
+export function HeaderActions({ children }: { children: ReactNode }) {
+  const slot = useContext(HeaderSlot);
+  return slot ? createPortal(children, slot) : null;
+}
 
 const isMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
 
@@ -46,6 +55,7 @@ export function PanelDialog({ open, onOpenChange, title, description, search, gr
   const opener = useRef<HTMLElement | null>(null);
   const items = groups.flatMap((g) => g.items);
   const stop = tabStop(groups, picked);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
 
   // another place starts at its top
   useEffect(() => { pane.current?.scrollTo(0, 0); }, [picked]);
@@ -74,7 +84,7 @@ export function PanelDialog({ open, onOpenChange, title, description, search, gr
         }}
         onOpenAutoFocus={(e) => { e.preventDefault(); opener.current = document.activeElement as HTMLElement | null; box.current?.focus(); }}
         onCloseAutoFocus={(e) => { e.preventDefault(); opener.current?.focus(); }}
-        className="h-[90dvh] max-h-[90dvh] max-w-[1200px] overflow-hidden max-sm:h-dvh max-sm:max-h-dvh max-sm:w-screen max-sm:rounded-none"
+        className="h-[90dvh] max-h-[90dvh] max-w-[1280px] overflow-hidden max-sm:h-dvh max-sm:max-h-dvh max-sm:w-screen max-sm:rounded-none"
       >
         <DialogHeader className="py-3">
           <DialogTitle>{title}</DialogTitle>
@@ -121,12 +131,12 @@ export function PanelDialog({ open, onOpenChange, title, description, search, gr
             </div>
           </div>
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <div className="flex flex-wrap items-start justify-between gap-2 px-5 pt-4 max-sm:px-4">
+            <div className={cn("flex flex-wrap items-center justify-between gap-3 px-6 py-4 max-sm:px-4 max-sm:py-3", fill && "border-b border-border")}>
               <div className="min-w-0">
-                <h3 className="truncate text-lg font-semibold tracking-tight">{heading}</h3>
-                {subline && <p role="status" className="mt-0.5 text-xs text-muted-foreground">{subline}</p>}
+                <h3 className="truncate text-xl font-semibold tracking-tight">{heading}</h3>
+                {subline && <p role="status" className="mt-0.5 text-sm text-muted-foreground">{subline}</p>}
               </div>
-              {actions && <div className="flex gap-2">{actions}</div>}
+              <div ref={setSlot} className={cn("flex flex-wrap items-center justify-end gap-2 empty:hidden", asking && "hidden")}>{actions}</div>
             </div>
             {tabs && <div className="px-5 pt-3 max-sm:px-4">{tabs}</div>}
             {asking && (
@@ -138,7 +148,7 @@ export function PanelDialog({ open, onOpenChange, title, description, search, gr
                 </div>
               </div>
             )}
-            <div ref={pane} className={cn("min-h-0 flex-1", fill ? "mt-3 overflow-hidden" : "overflow-y-auto px-5 py-4 max-sm:px-4", asking && "hidden")}>{children}</div>
+            <div ref={pane} className={cn("min-h-0 flex-1", fill ? "overflow-hidden" : "overflow-y-auto px-5 py-4 max-sm:px-4", asking && "hidden")}><HeaderSlot.Provider value={slot}>{children}</HeaderSlot.Provider></div>
           </div>
         </div>
         {footer && <DialogFooter className="justify-between">{footer}</DialogFooter>}

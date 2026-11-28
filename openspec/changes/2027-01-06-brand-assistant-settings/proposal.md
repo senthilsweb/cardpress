@@ -1,6 +1,6 @@
 # Assistant settings for each brand: models, checks, writing guides and a budget
 
-**Status:** proposed by the owner on 2026-11-28; decisions taken the same day (below); being built: all 8 bolts built; paid checks and the release are open.
+**Status:** proposed by the owner on 2026-11-28; decisions taken the same day (below); being built: all 8 bolts built; CardPress released in v0.6.1 and the agents applied; the paid checks are open.
 
 ## Asked for
 1. Choose the model of the coordinator and of each writer, per brand. An administrator may pick a stronger one.

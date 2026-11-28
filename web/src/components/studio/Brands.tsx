@@ -1,11 +1,17 @@
 import { useEffect, useState } from "react";
-import { Archive, ArchiveRestore, ArrowDown, ArrowUp, Copy, Loader2, Palette, Pencil, Plus, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowDown, ArrowUp, Copy, Loader2, MoreHorizontal, Palette, Pencil, Plus, Trash2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { HeaderActions } from "@/components/ui/panel-dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Pane } from "@/components/ui/pane";
 import { useUnsaved } from "@/components/settings/guard";
 import { attempt, FormSection } from "@/components/settings/form";
 import { DetailsFields } from "@/components/settings/BrandDetails";
+import { LogoField, logoPatch } from "@/components/studio/LogoField";
 import { detailsProblem, EMPTY_DETAILS, KIND_LABEL, sameDetails, type BrandDetails } from "@/lib/brandDetails";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,6 +35,7 @@ export function NewBrand({ onClose, brands, current, source, onCreate }: {
 }) {
   const [details, setDetails] = useState<BrandDetails>(EMPTY_DETAILS);
   const [website, setWebsite] = useState("");
+  const [logo, setLogo] = useState<string | undefined>(undefined);
   const [name, setName] = useState("");
   const [handle, setHandle] = useState("");
   const [copy, setCopy] = useState(false);
@@ -45,12 +52,13 @@ export function NewBrand({ onClose, brands, current, source, onCreate }: {
 
   const problem = brandProblem(name, brands);
   const wrong = detailsProblem(details);
-  useUnsaved(!busy && (name !== first.name || handle !== first.handle || filled || website !== ""));
+  useUnsaved(!busy && (name !== first.name || handle !== first.handle || filled || website !== "" || !!logo));
   const submit = async () => {
     if (problem || wrong || busy) return;
     setBusy(true); setError(null);
     const built = buildBrand({ name, handle, from: copy ? from : undefined }, brands.map((b) => b.id));
-    const failed = await attempt(() => onCreate(website.trim() ? { ...built, website: website.trim() } : built, copy ? from : undefined, filled ? details : undefined), "Brand created", "Brand not created");
+    const made = { ...built, ...(website.trim() ? { website: website.trim() } : {}), ...(logo ? logoPatch(logo, built.mark) : {}) };
+    const failed = await attempt(() => onCreate(made, copy ? from : undefined, filled ? details : undefined), "Brand created", "Brand not created");
     if (failed) { setError(failed); setBusy(false); }
   };
 
@@ -75,6 +83,7 @@ export function NewBrand({ onClose, brands, current, source, onCreate }: {
           <Label htmlFor="nb-handle">Handle (optional)</Label>
           <Input id="nb-handle" value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="@yourbrand" autoComplete="off" />
         </div>
+        <LogoField value={logo} onChange={setLogo} />
         </FormSection>
         <FormSection title="Start from">
           <RadioGroup aria-label="Start from" value={String(copy)} onValueChange={(v) => setCopy(v === "true")}>
@@ -159,91 +168,102 @@ export function ManageBrands({ kinds = {}, active, archived, activeId, colors, o
   // a plain function, not a component, so a name being typed is not lost when the list draws again
   const row = (p: Profile, i: number) => {
     const isOpen = p.id === activeId;
-    const asking = confirm?.kind === "archive" && confirm.id === p.id;
     return (
-      <li key={p.id} className="space-y-2 rounded-md border border-border bg-card p-2.5">
-        <div className="flex items-center gap-2">
-          <Dot color={colors[p.id] ?? "#888"} />
-          {onRename && renaming === p.id ? (
-            <RenameBrand brand={p} others={[...active, ...archived].filter((x) => x.id !== p.id)} onSave={(name) => onRename(p.id, name)} onClose={() => setRenaming(null)} />
-          ) : (
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1">
-                <p className="truncate text-sm font-medium">{p.name}</p>
-                {onRename && <Button variant="ghost" size="icon-sm" className="h-6 w-6 shrink-0" title="Rename" aria-label={`Rename ${p.name}`} disabled={!!busy} onClick={() => setRenaming(p.id)}><Pencil /></Button>}
-                {kinds[p.id] ? <span className="ml-1 rounded border border-border px-1.5 text-[10.5px] text-muted-foreground">{KIND_LABEL[kinds[p.id] as "company" | "individual"]}</span> : null}
-                {isOpen && <span className="ml-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-brand">Open</span>}
+      <TableRow key={p.id}>
+        <TableCell>
+          <div className="flex items-center gap-3">
+            <Dot color={colors[p.id] ?? "#888"} />
+            {onRename && renaming === p.id ? (
+              <RenameBrand brand={p} others={[...active, ...archived].filter((x) => x.id !== p.id)} onSave={(name) => onRename(p.id, name)} onClose={() => setRenaming(null)} />
+            ) : (
+              <div className="min-w-0">
+                <div className="flex items-center gap-1">
+                  <p className="truncate font-medium">{p.name}</p>
+                  {onRename && <Button variant="ghost" size="icon-sm" className="h-6 w-6 shrink-0 text-muted-foreground [&_svg]:size-3.5" title="Rename" aria-label={`Rename ${p.name}`} disabled={!!busy} onClick={() => setRenaming(p.id)}><Pencil /></Button>}
+                </div>
+                {p.handle && <p className="truncate text-xs text-muted-foreground">{p.handle}</p>}
               </div>
-              {p.handle && <p className="truncate text-xs text-muted-foreground">{p.handle}</p>}
-            </div>
-          )}
-          <Button variant="ghost" size="icon-sm" aria-label={`Move ${p.name} up`} disabled={i === 0 || !!busy} onClick={() => void run(`up-${p.id}`, "Order saved", "Order not saved", () => onMove(p.id, -1))}><ArrowUp /></Button>
-          <Button variant="ghost" size="icon-sm" aria-label={`Move ${p.name} down`} disabled={i === active.length - 1 || !!busy} onClick={() => void run(`down-${p.id}`, "Order saved", "Order not saved", () => onMove(p.id, 1))}><ArrowDown /></Button>
-        </div>
-        {asking ? (
-          <div className="space-y-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs">
-            <p>Archive <b>{p.name}</b>? It is hidden, and everything is kept. Posts already scheduled still go out.</p>
-            <div className="flex justify-end gap-2">
-              <Button size="sm" variant="cancel" onClick={() => setConfirm(null)}>Cancel</Button>
-              <Button size="sm" variant="brand" disabled={!!busy} onClick={() => void run(`archive-${p.id}`, `${p.name} archived`, "Not archived", async () => {
-                const r = await onArchive(p.id);
-                if (r.scheduled > 0) setNotice(`${p.name} is archived. ${r.scheduled} scheduled post${r.scheduled === 1 ? "" : "s"} will still go out.`);
-              })}>{busy === `archive-${p.id}` ? <Loader2 className="animate-spin" /> : <Archive />} Archive</Button>
-            </div>
+            )}
           </div>
-        ) : (
-          <div className="flex flex-wrap gap-1.5">
-            {!isOpen && <Button size="sm" variant="outline" disabled={!!busy} onClick={() => void run(`open-${p.id}`, `${p.name} is open`, "Not opened", () => onOpen(p.id))}>Open</Button>}
-            {onLook && <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => onLook(p.id)}><Palette /> Edit</Button>}
-            <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => onDuplicate(p)}><Copy /> Duplicate</Button>
-            <Button size="sm" variant="ghost" disabled={!!busy || active.length < 2} title={active.length < 2 ? "Keep at least one brand" : undefined} onClick={() => setConfirm({ kind: "archive", id: p.id })}><Archive /> Archive</Button>
-          </div>
-        )}
-      </li>
+        </TableCell>
+        <TableCell className="text-[13px] text-muted-foreground max-sm:hidden">{kinds[p.id] ? KIND_LABEL[kinds[p.id] as "company" | "individual"] : "–"}</TableCell>
+        <TableCell>
+          {isOpen ? <Badge variant="brand">Open</Badge>
+            : <Button size="sm" variant="outline" aria-label={`Open ${p.name}`} disabled={!!busy} onClick={() => void run(`open-${p.id}`, `${p.name} is open`, "Not opened", () => onOpen(p.id))}>Open</Button>}
+        </TableCell>
+        <TableCell>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild><Button size="icon-sm" variant="ghost" aria-label={`Actions for ${p.name}`} disabled={!!busy}><MoreHorizontal /></Button></DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {onLook && <DropdownMenuItem onSelect={() => onLook(p.id)}><Palette /> Edit</DropdownMenuItem>}
+              <DropdownMenuItem onSelect={() => onDuplicate(p)}><Copy /> Duplicate</DropdownMenuItem>
+              <DropdownMenuItem disabled={i === 0} onSelect={() => void run(`up-${p.id}`, "Order saved", "Order not saved", () => onMove(p.id, -1))}><ArrowUp /> Move up</DropdownMenuItem>
+              <DropdownMenuItem disabled={i === active.length - 1} onSelect={() => void run(`down-${p.id}`, "Order saved", "Order not saved", () => onMove(p.id, 1))}><ArrowDown /> Move down</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem disabled={active.length < 2} title={active.length < 2 ? "Keep at least one brand" : undefined} onSelect={() => setConfirm({ kind: "archive", id: p.id })}><Archive /> Archive</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </TableCell>
+      </TableRow>
     );
   };
+  const headings = (
+    <TableHeader>
+      <TableRow className="hover:bg-transparent"><TableHead>Brand</TableHead><TableHead className="w-32 max-sm:hidden">Type</TableHead><TableHead className="w-28">Status</TableHead><TableHead className="w-12"><span className="sr-only">Actions</span></TableHead></TableRow>
+    </TableHeader>
+  );
+  const deleting = confirm?.kind === "delete";
+  const name = confirm ? nameOf(confirm.id) : "";
 
   return (
     <Pane>
-      <div className="space-y-4">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">{active.length} {active.length === 1 ? "brand" : "brands"}</p>
-          <Button variant="gold" size="sm" onClick={onNew}><Plus /> New brand</Button>
-        </div>
+      <HeaderActions><Button variant="gold" size="sm" onClick={onNew}><Plus /> New brand</Button></HeaderActions>
+      <div className="space-y-6">
         {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
         {notice && <p role="status" className="text-xs text-muted-foreground">{notice}</p>}
-        <ul className="space-y-2">{active.map(row)}</ul>
+        <Table aria-label="Brands">{headings}<TableBody>{active.map(row)}</TableBody></Table>
 
         {archived.length > 0 && (
-          <section className="space-y-2 border-t border-border pt-3">
-            <h3 className="eyebrow">Archived</h3>
-            <ul className="space-y-2">
-              {archived.map((p) => {
-                const asking = confirm?.kind === "delete" && confirm.id === p.id;
-                return (
-                  <li key={p.id} className="space-y-2 rounded-md border border-border bg-card p-2.5">
-                    <div className="flex items-center gap-2">
-                      <Dot color={colors[p.id] ?? "#888"} />
-                      <p className="min-w-0 flex-1 truncate text-sm">{p.name}</p>
-                      <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => void run(`restore-${p.id}`, `${p.name} restored`, "Not restored", () => onRestore(p.id))}>{busy === `restore-${p.id}` ? <Loader2 className="animate-spin" /> : <ArchiveRestore />} Restore</Button>
-                      <Button size="sm" variant="ghost" disabled={!!busy} aria-label={`Delete ${p.name} for good`} onClick={() => setConfirm({ kind: "delete", id: p.id })}><Trash2 /></Button>
-                    </div>
-                    {asking && (
-                      <div className="space-y-2 rounded-md border border-destructive/40 bg-destructive/10 p-2.5 text-xs">
-                        <p>Delete <b>{nameOf(p.id)}</b> for good? Its drafts, posts, conversations and accounts go with it. This cannot be undone.</p>
-                        <div className="flex justify-end gap-2">
-                          <Button size="sm" variant="cancel" onClick={() => setConfirm(null)}>Cancel</Button>
-                          <Button size="sm" variant="destructive" disabled={!!busy} onClick={() => void run(`delete-${p.id}`, `${p.name} deleted`, "Not deleted", () => onDelete(p.id))}>{busy === `delete-${p.id}` ? <Loader2 className="animate-spin" /> : <Trash2 />} Delete</Button>
-                        </div>
+          <section className="space-y-2">
+            <h4 className="text-sm font-semibold">Archived</h4>
+            <Table aria-label="Archived brands">
+              <TableBody>
+                {archived.map((p) => (
+                  <TableRow key={p.id}>
+                    <TableCell><div className="flex items-center gap-3"><Dot color={colors[p.id] ?? "#888"} /><p className="truncate">{p.name}</p></div></TableCell>
+                    <TableCell className="w-48">
+                      <div className="flex justify-end gap-1.5">
+                        <Button size="sm" variant="outline" disabled={!!busy} onClick={() => void run(`restore-${p.id}`, `${p.name} restored`, "Not restored", () => onRestore(p.id))}>{busy === `restore-${p.id}` ? <Loader2 className="animate-spin" /> : <ArchiveRestore />} Restore</Button>
+                        <Button size="icon-sm" variant="ghost" disabled={!!busy} aria-label={`Delete ${p.name} for good`} onClick={() => setConfirm({ kind: "delete", id: p.id })}><Trash2 /></Button>
                       </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </section>
         )}
       </div>
+
+      <Dialog open={!!confirm} onOpenChange={(o) => { if (!o) setConfirm(null); }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>{deleting ? `Delete ${name} for good?` : `Archive ${name}?`}</DialogTitle>
+            <DialogDescription>{deleting ? "Its drafts, posts, conversations and accounts go with it. This cannot be undone." : "It is hidden, and everything is kept. Posts already scheduled still go out."}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button size="sm" variant="cancel" onClick={() => setConfirm(null)}>Cancel</Button>
+            <Button size="sm" variant="destructive" disabled={!!busy || !confirm} onClick={() => {
+              const id = confirm!.id, n = name;
+              if (deleting) void run(`delete-${id}`, `${n} deleted`, "Not deleted", () => onDelete(id));
+              else void run(`archive-${id}`, `${n} archived`, "Not archived", async () => {
+                const r = await onArchive(id);
+                if (r.scheduled > 0) setNotice(`${n} is archived. ${r.scheduled} scheduled post${r.scheduled === 1 ? "" : "s"} will still go out.`);
+              });
+            }}>{busy ? <Loader2 className="animate-spin" /> : deleting ? <Trash2 /> : <Archive />} {deleting ? "Delete" : "Archive"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Pane>
   );
 }

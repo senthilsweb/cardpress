@@ -94,6 +94,10 @@ A job is a snapshot: its `body`, `hashtags`, `alt_text` and `image` are copied w
 | `assistant_spend` | 0030 | `profile_id`, `month` (PK together), `cents`: the month's cost at list price. Kept when conversations or brands are deleted |
 | `budget_alerts` | 0030 | `scope` (a brand, or `*` for the server), `month`, `level` (`alert` or `used`) (PK together), `at` |
 | `brand_guides` | 0032 | `profile_id`, `kind` (`post`, `article`, `greeting`), `version` (PK together), `body` (empty: our house style), `created_by`, `created_at` |
+| `assistant_models` | 0034 | `id`, `name`: the models and what people read. Master data; no screen changes it |
+| `assistant_tiers` | 0034 | `id`, `name`, `about`, `position`: what each tier is called |
+| `assistant_tier_models` | 0034 | `tier_id`, `role` (`coordinator`, `post`, `article`, `greeting`; PK together), `model_id` |
+| `assistant_guide_defaults` | 0034 | `kind` (PK), `body`: the guide a brand starts from; the assistant's own is shown only where there is none |
 | `proposals` | 0005 | `id` (PK), `conversation_id`, `message_id`, `kind`, `title`, `body`, `hashtags`, `alt_text`, `rationale`, `status` (`pending`, `approved`, `rejected`), `edited`, `original`, `draft_id`, `created_at`, `decided_at` |
 
 ### Outside agents
@@ -139,6 +143,7 @@ A job is a snapshot: its `body`, `hashtags`, `alt_text` and `image` are copied w
 | 0031 | `conversations.tier` |
 | 0032 | `brand_guides` |
 | 0033 | `chat_usage`: input and cached input tokens |
+| 0034 | `assistant_models`, `assistant_tiers`, `assistant_tier_models`, `assistant_guide_defaults` |
 
 ## A post's own file
 
@@ -213,3 +218,8 @@ A brand belongs to the person in `profiles.owner_id`, and everything keyed by `p
 
 The editor and the library draw the card from this one object with the same component, so a design is never described twice. The brand's own design (`designs`) stays as the starting point for new items.
 
+
+## Changing the assistant's master data
+The tiers' names and models, and the default writing guides, are rows. Change them with a later migration, or with SQL on
+the database, for example `UPDATE assistant_tier_models SET model_id = 'claude-sonnet-5-5' WHERE tier_id = 'standard' AND role = 'post'`.
+These rows only describe: the models that run are the ones the agents were applied with, so change both together.

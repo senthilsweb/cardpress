@@ -97,6 +97,8 @@ type AssistantView struct {
 	Defaults AssistantSettings `json:"defaults"`
 	Saved    bool              `json:"saved"`
 	Budget   BudgetStatus      `json:"budget"`
+	// Tiers says what each tier is, and which the assistant offers.
+	Tiers []TierInfo `json:"tiers"`
 }
 
 func (s AssistantSettings) check() error {
@@ -143,6 +145,9 @@ func (c *Chat) Assistant(ctx context.Context) (AssistantView, error) {
 	s, saved, err := c.serverAssistant(ctx)
 	v := AssistantView{Settings: s, Defaults: AssistantSettings{MonthCents: c.MonthCents}, Saved: saved}
 	if err != nil {
+		return v, err
+	}
+	if v.Tiers, err = c.TierList(ctx); err != nil {
 		return v, err
 	}
 	v.Budget, err = c.serverBudget(ctx)

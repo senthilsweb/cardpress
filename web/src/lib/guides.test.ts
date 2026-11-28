@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { guideLength, guideProblem } from "./guides";
+import { guideLength, guideChanged, guideProblem, startingText } from "./guides";
 import { blocks, spans } from "./mdPreview";
 
 describe("writing guides", () => {
@@ -27,5 +27,19 @@ describe("the preview of a guide", () => {
   });
   it("ends on odd input", () => {
     for (const odd of ["|", "**", "- ", "#", "> ", "|\n|---|", "[]()", "*".repeat(500)]) expect(() => blocks(odd)).not.toThrow();
+  });
+});
+
+describe("the default guide", () => {
+  const g = { kind: "post" as const, body: "", version: 0, ours: "## Voice\n- Plain." };
+  it("is where a brand without its own starts, and leaving it alone changes nothing", () => {
+    expect(startingText(g)).toBe(g.ours);
+    expect(guideChanged(g, undefined)).toBe(false);
+    expect(guideChanged(g, g.ours + "\n")).toBe(false);
+    expect(guideChanged(g, g.ours + "\n- Short.")).toBe(true);
+  });
+  it("gives way to the brand's own", () => {
+    expect(startingText({ ...g, body: "Mine." })).toBe("Mine.");
+    expect(guideChanged({ ...g, body: "Mine." }, g.ours)).toBe(true);
   });
 });
