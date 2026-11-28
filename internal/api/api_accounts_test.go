@@ -781,7 +781,7 @@ func TestBrandAssistant(t *testing.T) {
 	const path = "/api/v1/profiles/acme/assistant"
 	var got service.BrandAssistantView
 	want := service.BrandAssistant{Tier: "standard", Checks: true, Rounds: 3, AlertPercent: 80}
-	if code := ed.json("GET", path, "", &got); code != 200 || got.Saved || got.Settings != want || got.Defaults != want || len(got.Tiers) != 3 || !got.Tiers[0].Offered || got.Tiers[1].Offered {
+	if code := ed.json("GET", path, "", &got); code != 200 || got.Saved || got.Settings != want || got.Defaults != want || len(got.Tiers) != 2 || !got.Tiers[0].Offered || got.Tiers[1].Offered {
 		t.Fatalf("a new brand is on the defaults: %d %+v", code, got)
 	}
 	in := `{"tier":"standard","checks":false,"rounds":5,"monthCents":2500,"alertPercent":70}`

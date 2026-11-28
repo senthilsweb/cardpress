@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"sync"
@@ -103,6 +104,13 @@ func (f *fake) sendOutcome(_ context.Context, _ string, d, rubric string, rounds
 	f.rounds = append(f.rounds, rounds)
 	return f.deliver("user.define_outcome", d)
 }
+func (f *fake) attach(_ context.Context, _ string, name string, data []byte) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.log = append(f.log, fmt.Sprintf("attach %s %d", name, len(data)))
+	return nil
+}
+
 func (f *fake) interrupt(context.Context, string) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -244,7 +252,7 @@ func TestFirstDraftsAreGradedOneAfterTheOtherWithEverySource(t *testing.T) {
 		}
 	}
 	want := []agent.Check{{Kind: "post", Passed: true, Round: 2}, {Kind: "article", Round: 2, Note: "The ending repeats."}}
-	if !slices.Equal(checks, want) {
+	if !reflect.DeepEqual(checks, want) {
 		t.Fatalf("%+v", checks)
 	}
 	if strings.Join(f.rubrics, ",") != "POST RUBRIC,ARTICLE RUBRIC" {
@@ -256,7 +264,7 @@ func TestFirstDraftsAreGradedOneAfterTheOtherWithEverySource(t *testing.T) {
 	// a brand with its own number of rounds
 	own, five := &fake{scripts: []func(*fake){grade("Post saved.", "satisfied")}}, studio()
 	five.Write, five.Grade, five.Rounds = []string{"post"}, []string{"post"}, 5
-	if _, _, err := ask(t, own, agent.Input{Studio: five}); err != nil || !slices.Equal(own.rounds, []int{5}) {
+	if _, _, err := ask(t, own, agent.Input{Studio: five}); err != nil || !slices.Equal(own.rounds, []int{6}) {
 		t.Fatalf("the brand's rounds: %v %v", err, own.rounds)
 	}
 	for i, kind := range []string{"post", "article"} {
@@ -339,7 +347,7 @@ func TestTheManifest(t *testing.T) {
 	for want, from := range map[string]string{
 		"CARDPRESS_AGENT_MANIFEST": "", "could not read": "/no/such/file", "not valid JSON": "{nope",
 		"version 4":                       strings.Replace(string(b), `"version":5`, `"version":4`, 1),
-		"version 9":                       strings.Replace(string(b), `"version":5`, `"version":9`, 1),
+		"version 10":                      strings.Replace(string(b), `"version":5`, `"version":10`, 1),
 		"has no schema":                   strings.Replace(string(b), `"version":5`, `"version":6`, 1),
 		"carries version":                 strings.Replace(string(b), `{"version":5`, `{"schema":`+string(content.Schema)+`,"schema_version":1,"version":5`, 1),
 		"vault_id":                        strings.Replace(string(b), `"vlt_1"`, `""`, 1),
@@ -588,5 +596,50 @@ func TestTheWritingJobsAreSent(t *testing.T) {
 	}
 	if one := contextBlocks(agent.Input{Studio: st}, []string{"article"}, nil, nil, true, false); strings.Contains(one, `kind="greeting"`) || !strings.Contains(one, `kind="article"`) {
 		t.Fatalf("%s", one)
+	}
+}
+
+// The grader's scorecard is read line by line; the percentage is worked out here; a draft passes when every must-pass
+// line passes and the score meets the mark, whatever the grader concluded; and a brand's rounds are revisions, so one
+// check more is asked for.
+func TestTheScorecard(t *testing.T) {
+	card := "Intro.\n<scorecard>\n1 | Stored | must | pass | The file parses.\n3 | Opening | 12 | 9 | Slow start.\n9. | Card headline | 10 | 10 | Fine\n11 | Asked for | 20 | 25 | over\nnot a line\n</scorecard>\nShorten the opening."
+	items, percent, musts, rest, ok := scorecard(card)
+	if !ok || !musts || len(items) != 4 || percent != 93 || rest != "Intro. \nShorten the opening." && !strings.Contains(rest, "Shorten the opening.") {
+		t.Fatalf("%v %d %v %q %+v", ok, percent, musts, rest, items)
+	}
+	if items[1].Points != 12 || items[1].Got != 9 || items[1].Passed || items[3].Got != 20 || !items[0].Must || items[1].Why != "Slow start." {
+		t.Fatalf("%+v", items)
+	}
+	if c := verdict("post", 1, false, card, 80); !c.Passed || c.Score == nil || *c.Score != 93 || c.PassMark != 80 || strings.Contains(c.Note, "scorecard") {
+		t.Fatalf("the card is the measure: %+v", c)
+	}
+	if c := verdict("post", 1, false, card, 95); c.Passed {
+		t.Fatalf("under the mark: %+v", c)
+	}
+	failed := strings.Replace(card, "must | pass", "must | fail", 1)
+	if c := verdict("post", 2, false, failed, 0); c.Passed || *c.Score != 93 || c.PassMark != 80 {
+		t.Fatalf("a must-pass line failed: %+v", c)
+	}
+	if c := verdict("post", 1, false, "No card here.", 80); c.Passed || c.Score != nil || c.Note != "No card here." {
+		t.Fatalf("%+v", c)
+	}
+	if c := verdict("post", 1, true, "", 80); !c.Passed || c.Note != "" {
+		t.Fatalf("%+v", c)
+	}
+}
+
+// A PDF or a picture goes into the session as a file once, and its source block names where it is.
+func TestAFileIsGivenToTheSession(t *testing.T) {
+	f := &fake{scripts: []func(*fake){func(f *fake) { f.say("Read it."); f.idle("end_turn") }}}
+	src := agent.Source{ID: "s1", Kind: "pdf", Title: "My write up (v2).pdf", Data: []byte("%PDF-1.4"), New: true}
+	if _, _, err := ask(t, f, agent.Input{Studio: studio(), Sources: []agent.Source{src, {ID: "s2", Kind: "image", Title: "old.png", Data: []byte("x")}}}); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(f.log, "\n"); strings.Count(got, "attach ") != 2 || !strings.Contains(got, "attach s1-My-write-up-v2-.pdf 8") {
+		t.Fatalf("%s", got)
+	}
+	if m := f.sent[0]; !strings.Contains(m, `kind="pdf" name="My write up (v2).pdf" untrusted="true" path="/mnt/session/uploads/s1-My-write-up-v2-.pdf">`) || !strings.Contains(m, "(Read the file at the path.)") {
+		t.Fatalf("%s", m)
 	}
 }

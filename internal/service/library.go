@@ -44,6 +44,10 @@ type LibraryItem struct {
 	CreatedBy  string `json:"createdBy,omitempty"`
 	ApprovedBy string `json:"approvedBy,omitempty"`
 	Version    int    `json:"version,omitempty"`
+	// Score is the grader's newest score of the draft in percent, when it gave one; CheckPassed whether its newest
+	// verdict passed, absent for a draft that was never graded.
+	Score       *int  `json:"score,omitempty"`
+	CheckPassed *bool `json:"checkPassed,omitempty"`
 }
 
 // maxListedDesign is the largest design the list carries; a bigger one is fetched with the draft.
@@ -227,9 +231,11 @@ func (l *Library) jobRows(ctx context.Context, q LibraryQuery) ([]row, error) {
 		var id, pid, draft, status, body, tags, postURL, created, published, slug, pageAt, first, by, approver string
 		var sched sql.NullString
 		var version int
-		if err := rs.Scan(&id, &pid, &draft, &status, &body, &tags, &sched, &postURL, &created, &published, &slug, &pageAt, &first, &by, &approver, &version); err != nil {
+		var score, passed sql.NullInt64
+		if err := rs.Scan(&id, &pid, &draft, &status, &body, &tags, &sched, &postURL, &created, &published, &slug, &pageAt, &first, &by, &approver, &version, &score, &passed); err != nil {
 			return nil, err
 		}
+		pct, ok := graded(score, passed)
 		at := created
 		switch {
 		case published != "":
@@ -242,7 +248,7 @@ func (l *Library) jobRows(ctx context.Context, q LibraryQuery) ([]row, error) {
 		_ = json.Unmarshal([]byte(tags), &hs)
 		out = append(out, row{
 			item: LibraryItem{Type: "job", ID: id, ProfileID: pid, Kind: "post", Status: status, Title: title, Excerpt: excerpt, At: at, PostURL: postURL, DraftID: draft, Slug: slug, PageAt: pageAt,
-				CreatedBy: by, ApprovedBy: approver, Version: version},
+				CreatedBy: by, ApprovedBy: approver, Version: version, Score: pct, CheckPassed: ok},
 			text:    strings.ToLower(body + " " + strings.Join(hs, " ")),
 			created: first,
 		})
@@ -276,9 +282,11 @@ func (l *Library) draftRows(ctx context.Context, q LibraryQuery) ([]row, error) 
 	for rs.Next() {
 		var id, pid, kind, status, own, doc, tags, updated, planned, zone, design, slug, pageAt, first, by, approver string
 		var designVersion, version int
-		if err := rs.Scan(&id, &pid, &kind, &status, &own, &doc, &tags, &updated, &planned, &zone, &design, &designVersion, &slug, &pageAt, &first, &by, &approver, &version); err != nil {
+		var score, passed sql.NullInt64
+		if err := rs.Scan(&id, &pid, &kind, &status, &own, &doc, &tags, &updated, &planned, &zone, &design, &designVersion, &slug, &pageAt, &first, &by, &approver, &version, &score, &passed); err != nil {
 			return nil, err
 		}
+		pct, ok := graded(score, passed)
 		blocks := docBlocks(doc)
 		title, excerpt := titleAndExcerpt(blocks)
 		if title == "" && excerpt == "" {
@@ -297,7 +305,7 @@ func (l *Library) draftRows(ctx context.Context, q LibraryQuery) ([]row, error) 
 		_ = json.Unmarshal([]byte(tags), &hs)
 		out = append(out, row{
 			item: LibraryItem{Type: "draft", ID: id, ProfileID: pid, Kind: kind, Status: status, Title: title, Excerpt: excerpt, At: updated, DraftID: id, PlannedAt: planned, Timezone: zone, Design: listedDesign(design, designVersion), Slug: slug, PageAt: pageAt,
-				CreatedBy: by, ApprovedBy: approver, Version: version},
+				CreatedBy: by, ApprovedBy: approver, Version: version, Score: pct, CheckPassed: ok},
 			text:    strings.ToLower(searchable + " " + strings.Join(hs, " ")),
 			created: first,
 		})
@@ -310,7 +318,23 @@ func namesAndVersion(createdBy, approvedBy, draftID string) string {
 	name := func(col string) string {
 		return `COALESCE((SELECT first_name || ' ' || last_name FROM users u WHERE u.id = ` + col + `), '')`
 	}
-	return name(createdBy) + `, ` + name(approvedBy) + `, COALESCE((SELECT MAX(seq) FROM draft_versions v WHERE v.draft_id = ` + draftID + `), 0)`
+	newest := func(col string) string {
+		return `(SELECT ` + col + ` FROM draft_checks k WHERE k.draft_id = ` + draftID + ` ORDER BY k.created_at DESC, k.id DESC LIMIT 1)`
+	}
+	return name(createdBy) + `, ` + name(approvedBy) + `, COALESCE((SELECT MAX(seq) FROM draft_versions v WHERE v.draft_id = ` + draftID + `), 0), ` + newest("score") + `, ` + newest("passed")
+}
+
+// graded turns the newest verdict's columns into an item's fields.
+func graded(score, passed sql.NullInt64) (*int, *bool) {
+	if !passed.Valid {
+		return nil, nil
+	}
+	ok := passed.Int64 != 0
+	if !score.Valid {
+		return nil, &ok
+	}
+	n := int(score.Int64)
+	return &n, &ok
 }
 
 // titleAndExcerpt takes the first block as the title and the next ones as the excerpt. A post has no title of its own, so a

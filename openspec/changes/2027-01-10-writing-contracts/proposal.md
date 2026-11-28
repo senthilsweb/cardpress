@@ -1,7 +1,7 @@
 # A schema for each request and reply of the writers
 
 **Status:** asked for by the owner on 2026-11-28; proposed, and updated the same day with the owner's correction (the job goes from CardPress to the coordinator).
-Go-ahead given the same day; built, not released. Decided: the save holds structure and hard limits, and the writing standard
+Go-ahead given the same day; built; released in v0.8.0 and the agents applied on 2026-11-28; the paid check is open. Decided: the save holds structure and hard limits, and the writing standard
 stays with the grader.
 
 ## Asked for

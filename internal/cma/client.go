@@ -167,6 +167,18 @@ func (c *Client) Respond(ctx context.Context, in agent.Input, emit func(agent.Ev
 	if fresh && in.Restarted {
 		earlier = in.Messages[:at]
 	}
+	// a PDF or a picture is put into the session as a file, for the agents to read as it is
+	for _, s := range in.Sources {
+		if len(s.Data) == 0 || !(fresh || s.New) {
+			continue
+		}
+		if err := c.api.attach(ctx, sid, uploadName(s), s.Data); err != nil {
+			if errors.Is(err, errSessionGone) {
+				return agent.Output{}, agent.ErrSessionGone
+			}
+			return agent.Output{}, fmt.Errorf("could not give the agent %s: %w", s.Title, err)
+		}
+	}
 	var unsent []agent.Source
 	for _, s := range in.Sources {
 		if fresh || s.New {
@@ -192,6 +204,9 @@ func (c *Client) Respond(ctx context.Context, in agent.Input, emit func(agent.Ev
 		}
 		t := newTurn(sentID, kind != "", emit)
 		t.kind = kind
+		if kind != "" {
+			t.mark = c.m.Outcomes[kind].PassMark
+		}
 		if err := c.follow(ctx, sid, st, t, &st); err != nil {
 			return err
 		}
@@ -226,8 +241,8 @@ func (c *Client) Respond(ctx context.Context, in agent.Input, emit func(agent.Ev
 		}
 		description := contextBlocks(in, []string{kind}, in.Sources, h, i == 0, i == 0 && fresh) + "\n" + text + "\n\n" + o.Description
 		rounds := o.MaxIterations
-		if in.Studio.Rounds > 0 { // the brand's own number
-			rounds = in.Studio.Rounds
+		if in.Studio.Rounds > 0 { // the brand's own number of revisions: each is checked, so one check more
+			rounds = in.Studio.Rounds + 1
 		}
 		rubric := withGuides(o.Rubric, kind, in.Studio.Guides)
 		if err = run(func() (string, error) { return c.api.sendOutcome(ctx, sid, description, rubric, rounds) }, kind); err != nil {

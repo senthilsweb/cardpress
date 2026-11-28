@@ -1,3 +1,4 @@
+import { itemResult, scoreText } from "./reply";
 import { describe, expect, it } from "vitest";
 import type { ChatMessage, Conversation } from "./chat";
 import { answered, changeLine, checkLine, savedLine, withOlder, hasOutcome } from "./reply";
@@ -38,4 +39,17 @@ it("a change is named, and a long one is cut", () => {
   expect(changeLine(s({ fields: ["headline", "footerLeft"] }))).toBe("Post: changed headline, left footer");
   expect(changeLine(s({ fields: ["title", "body", "headline", "tag", "altText"] }))).toBe("Post: changed title, text, headline, 2 more");
   expect(changeLine(s({}))).toBeUndefined();
+});
+
+describe("a check's score", () => {
+  it("is said with its pass mark, and left out when the grader gave none", () => {
+    expect(checkLine({ kind: "post", passed: true, score: 86, passMark: 80 })).toBe("Post check passed. Score 86% (pass mark 80%).");
+    expect(checkLine({ kind: "article", passed: false, score: 70, passMark: 80 })).toBe("Article check not passed. Score 70% (pass mark 80%).");
+    expect(scoreText({})).toBe("");
+  });
+  it("shows a criterion as pass or fail, or as points", () => {
+    expect(itemResult({ must: true, passed: true })).toBe("Pass");
+    expect(itemResult({ must: true })).toBe("Fail");
+    expect(itemResult({ points: 12, got: 9 })).toBe("9 / 12");
+  });
 });

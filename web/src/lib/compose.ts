@@ -9,11 +9,11 @@ export const MAX_FILE_BYTES = 10 << 20;
 /** A paste longer than this is something to write from, not part of the message. */
 export const LONG_PASTE = 1500;
 export const MIN_TEXT = 40;
-export const FILE_TYPES = ".pdf,.docx,.md,.markdown,.txt";
+export const FILE_TYPES = ".pdf,.png,.jpg,.jpeg,.webp,.docx,.md,.markdown,.txt";
 
 /** Why a file cannot be attached, or null. The server checks again. */
 export function fileProblem(name: string, size: number): string | null {
-  if (!/\.(pdf|docx|md|markdown|txt)$/i.test(name)) return `${name}: attach a PDF, Word (.docx), Markdown or text file.`;
+  if (!/\.(pdf|png|jpe?g|webp|docx|md|markdown|txt)$/i.test(name)) return `${name}: attach a PDF, a picture, Word (.docx), Markdown or text file.`;
   if (size === 0) return `${name}: that file is empty.`;
   if (size > MAX_FILE_BYTES) return `${name}: that file is over 10 MB.`;
   return null;

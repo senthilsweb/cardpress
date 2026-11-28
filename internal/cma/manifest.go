@@ -18,7 +18,7 @@ import (
 // ManifestVersion is the contract version this adapter speaks. Version 5 is still accepted, so that the server and the
 // agents can be deployed one after the other.
 const (
-	ManifestVersion = 8
+	ManifestVersion = 9
 	oldestManifest  = 5
 	// schemaFrom is the first version that must carry the content schema.
 	schemaFrom = 6
@@ -29,6 +29,8 @@ type Outcome struct {
 	Description   string `json:"description"`
 	Rubric        string `json:"rubric"`
 	MaxIterations int    `json:"max_iterations"`
+	// PassMark is the score, in percent, a draft passes at; 80 when the manifest does not say.
+	PassMark int `json:"pass_mark,omitempty"`
 }
 
 // Tier is one set of agents: a coordinator with its writers, the same work on other models. From version 7.

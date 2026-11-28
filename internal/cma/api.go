@@ -1,6 +1,7 @@
 package cma
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -27,6 +28,8 @@ type sessionAPI interface {
 	budget(ctx context.Context, sessionID string) (used, limit int, err error)
 	setBudget(ctx context.Context, sessionID string, cents int) error
 	checkGuide(ctx context.Context, kind, body string) (ok bool, reason string, err error)
+	// attach puts a file into the session at uploadsDir + name.
+	attach(ctx context.Context, sessionID, name string, data []byte) error
 }
 
 // eventStream is a live event stream, already open (and so already buffering) when stream returns.
@@ -127,6 +130,17 @@ func (a *sdkAPI) sendOutcome(ctx context.Context, sid, description, rubric strin
 		p.MaxIterations = anthropic.Int(int64(iterations))
 	}
 	return a.send(ctx, sid, anthropic.BetaManagedAgentsEventParamsUnion{OfUserDefineOutcome: p})
+}
+
+func (a *sdkAPI) attach(ctx context.Context, sid, name string, data []byte) error {
+	f, err := a.c.Beta.Files.Upload(ctx, anthropic.BetaFileUploadParams{File: anthropic.File(bytes.NewReader(data), name, http.DetectContentType(data))})
+	if err != nil {
+		return err
+	}
+	_, err = a.c.Beta.Sessions.Resources.Add(ctx, sid, anthropic.BetaSessionResourceAddParams{
+		BetaManagedAgentsFileResourceParams: anthropic.BetaManagedAgentsFileResourceParams{FileID: f.ID, MountPath: anthropic.String("/" + name)},
+	})
+	return gone(err)
 }
 
 func (a *sdkAPI) interrupt(ctx context.Context, sid string) error {

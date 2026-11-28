@@ -1,10 +1,10 @@
 import type { BudgetStatus } from "./brandAssistant";
 /** The dashboard's figures, as `GET /dashboard` gives them, and how they are written. */
 
-export interface Counts { total: number; draft: number; approved: number; scheduled: number; published: number; attention: number; pages: number }
+export interface Counts { total: number; draft: number; approved: number; scheduled: number; published: number; attention: number; pages: number; /** Posts that went out and were deleted since; part of the total. */ removed?: number }
 export interface DashboardItem { type: "job" | "draft"; id: string; draftId?: string; profileId: string; kind: "post" | "article"; status: string; title: string; at: string }
 export interface Spend { start: string; costCents: number; replies: number }
-export interface SessionSpend { conversationId: string; profileId: string; title: string; /** The tier the conversation runs on, when it has one. */ tier?: string; costCents: number; replies: number; activeSeconds: number; lastAt: string }
+export interface SessionSpend { conversationId: string; profileId: string; title: string; /** The tier the conversation runs on, when it has one. */ tier?: string; /** The conversation was deleted; its cost is still counted. */ deleted?: boolean; costCents: number; replies: number; activeSeconds: number; lastAt: string }
 export interface Usage { costCents: number; sessions: number; replies: number; activeSeconds: number; /** All input, and the part read from the prompt cache. */ inputTokens?: number; cachedTokens?: number; bucket: "day" | "week"; series: Spend[]; largest: SessionSpend[] }
 export interface BrandSummary { id: string; posts: Counts; articles: Counts; costCents: number; sessions: number }
 /** The person's figures over everything they may open. `users` is told to an admin only. */
@@ -97,6 +97,7 @@ export function statusRows(kind: "post" | "article", c: Counts): { label: string
     { label: "Scheduled", count: c.scheduled, status: "scheduled" },
     { label: "Published", count: c.published, status: "published" },
     ...(c.attention ? [{ label: "Needs a look", count: c.attention }] : []),
+    ...(c.removed ? [{ label: "Published, since deleted", count: c.removed }] : []),
   ];
 }
 

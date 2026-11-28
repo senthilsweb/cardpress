@@ -506,6 +506,12 @@ func (p *Publisher) Cancel(ctx context.Context, id string) (Job, error) {
 
 // Delete removes a finished job from the history. A scheduled or running one must be cancelled first.
 func (p *Publisher) Delete(ctx context.Context, id string) error {
+	// a post that went out is remembered as published, so the figures do not change when it is deleted
+	if _, err := p.db.ExecContext(ctx, `INSERT OR IGNORE INTO deleted_posts (id, profile_id, title, post_url, created_at, published_at, deleted_at)
+		SELECT j.id, j.profile_id, substr(j.body, 1, 80), j.post_url, COALESCE((SELECT d.created_at FROM drafts d WHERE d.id = j.draft_id), j.created_at), j.published_at, ?
+		FROM publish_jobs j WHERE j.id = ? AND j.status = ?`, time.Now().UTC().Format(time.RFC3339), id, JobPublished); err != nil {
+		return err
+	}
 	res, err := p.db.ExecContext(ctx, `DELETE FROM publish_jobs WHERE id = ? AND status NOT IN (?, ?)`, id, JobScheduled, JobPublishing)
 	if err != nil {
 		return err

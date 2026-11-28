@@ -89,16 +89,36 @@ func TestReadFileRefusals(t *testing.T) {
 		"binary text":   {"a.md", []byte{0xff, 0xfe, 0}, "not a text file"},
 		"not a zip":     {"a.docx", []byte("hello"), "could not be read"},
 		"not a pdf":     {"a.pdf", []byte("hello"), "not a PDF"},
-		"broken pdf":    {"a.pdf", []byte("%PDF-1.4\ngarbage"), "could not be read"},
-		"scanned":       {"a.pdf", makePDF(), "No text"},
+		"not a picture": {"a.png", []byte("hello"), "not a PNG"},
 		"empty docx":    {"a.docx", makeDocx(""), "no text"},
 		"zip bomb":      {"a.docx", makeDocx("<w:p><w:r><w:t>" + strings.Repeat("a", maxDocxXML) + "</w:t></w:r></w:p>"), "too large"},
-		"truncated pdf": {"a.pdf", makePDF("text")[:200], "could not be read"},
 	} {
 		_, _, _, err := ReadFile(c.file, c.data)
 		var se *Error
 		if !errors.As(err, &se) || !strings.Contains(se.Message, c.want) {
 			t.Errorf("%s: %v, want %q", name, err, c.want)
+		}
+	}
+}
+
+// A PDF whose text cannot be read, and a picture, are still taken: the assistant reads the file itself. Text that came
+// out as symbols is not kept.
+func TestFilesTheAssistantReadsItself(t *testing.T) {
+	for name, data := range map[string][]byte{"scanned.pdf": makePDF(), "broken.pdf": []byte("%PDF-1.4\ngarbage"), "cut.pdf": makePDF("text")[:200]} {
+		if kind, text, _, err := ReadFile(name, data); err != nil || kind != KindPDF || text != "" {
+			t.Errorf("%s: %q %q %v", name, kind, text, err)
+		}
+	}
+	png := append([]byte("\x89PNG\r\n\x1a\n"), make([]byte, 20)...)
+	if kind, text, _, err := ReadFile("shot.PNG", png); err != nil || kind != KindImage || text != "" {
+		t.Errorf("%q %q %v", kind, text, err)
+	}
+	for text, want := range map[string]bool{
+		"The browser talks only to CardPress, which owns all state.": true, "தமிழ் மொழியில் ஒரு சிறிய வாக்கியம் இங்கே உள்ளது.": true, "Café déjà vu, naïve façade: très bien, merci à tous.": true,
+		"WTWZZÎqÎZÎB\"Î\tYYkÎW7ZÎml\tlkÎ:=)\"Z]ÎmWZ)B=Î &ÃéÎÙ¤ÎÕÙÜ§ÃkÎÙ¤Î#ÃÎÕÒæÒkÎÙ¤Î·ÜÎ": false, "": false, "nospacesatallinthislongrunoflettersthatgoesonandon": false,
+	} {
+		if Readable(text) != want {
+			t.Errorf("%q: readable = %v", text, !want)
 		}
 	}
 }

@@ -9,6 +9,7 @@ package cma
 
 import (
 	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -38,6 +39,20 @@ func attr(s string) string {
 		return r
 	}, s)
 	return strings.Join(strings.Fields(s), " ")
+}
+
+// uploadsDir is where the service puts a session's files.
+const uploadsDir = "/mnt/session/uploads/"
+
+var unsafeName = regexp.MustCompile(`[^A-Za-z0-9._-]+`)
+
+// uploadName is the name a source's file has in the session: the same every time it is named.
+func uploadName(s agent.Source) string {
+	name := strings.Trim(unsafeName.ReplaceAllString(s.Title, "-"), "-.")
+	if name == "" {
+		name = "file"
+	}
+	return attr(s.ID) + "-" + name
 }
 
 func orNone(s string) string {
@@ -98,7 +113,7 @@ func contextBlocks(in agent.Input, write []string, sources []agent.Source, earli
 		b.WriteString("</history>\n")
 	}
 	for _, s := range sources {
-		if strings.TrimSpace(s.Text) == "" {
+		if strings.TrimSpace(s.Text) == "" && len(s.Data) == 0 {
 			continue
 		}
 		name := s.Title
@@ -109,7 +124,14 @@ func contextBlocks(in agent.Input, write []string, sources []agent.Source, earli
 		if s.Truncated {
 			b.WriteString(` note="only the start of it was available"`)
 		}
-		b.WriteString(">\n" + escape(s.Text) + "\n</source>\n")
+		body := escape(s.Text)
+		if len(s.Data) > 0 { // the file is in the session: it is the source, and the text only a help
+			fmt.Fprintf(&b, " path=\"%s\"", uploadsDir+uploadName(s))
+			if strings.TrimSpace(body) == "" {
+				body = "(Read the file at the path.)"
+			}
+		}
+		b.WriteString(">\n" + body + "\n</source>\n")
 	}
 	return b.String()
 }

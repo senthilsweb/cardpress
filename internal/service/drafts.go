@@ -458,6 +458,10 @@ func (s *Studio) DeleteDraft(ctx context.Context, id string) error {
 	if _, err := s.db.ExecContext(ctx, `DELETE FROM writing_requests WHERE draft_id = ?`, id); err != nil {
 		return err
 	}
+	// how it was graded stays, under the title it had, so that the scores already shown do not change
+	if _, err := s.db.ExecContext(ctx, `UPDATE draft_checks SET title = ? WHERE draft_id = ?`, d.Title, id); err != nil {
+		return err
+	}
 	if _, err := s.db.ExecContext(ctx, `DELETE FROM drafts WHERE id = ?`, id); err != nil {
 		return err
 	}

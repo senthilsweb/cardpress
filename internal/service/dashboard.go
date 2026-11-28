@@ -22,6 +22,8 @@ type Counts struct {
 	Attention int `json:"attention"`
 	// Pages are items with a live public page.
 	Pages int `json:"pages"`
+	// Removed are posts that went out and were deleted from the library since; they are part of Total.
+	Removed int `json:"removed,omitempty"`
 }
 
 // DashboardItem is an item that is coming up, or was edited lately.
@@ -49,7 +51,9 @@ type SessionSpend struct {
 	ProfileID      string `json:"profileId"`
 	Title          string `json:"title"`
 	// Tier is the tier the conversation runs on; empty when it has none.
-	Tier          string  `json:"tier,omitempty"`
+	Tier string `json:"tier,omitempty"`
+	// Deleted says the conversation is gone; what it cost is still counted.
+	Deleted       bool    `json:"deleted,omitempty"`
 	CostCents     int     `json:"costCents"`
 	Replies       int     `json:"replies"`
 	ActiveSeconds float64 `json:"activeSeconds"`
@@ -216,6 +220,25 @@ func (l *Library) Dashboard(ctx context.Context, q DashboardQuery, now time.Time
 				c.Pages++
 			}
 		}
+		// a post that went out and was deleted since was still published
+		gone, err := l.db.QueryContext(ctx, `SELECT created_at FROM deleted_posts WHERE profile_id = ?`, id)
+		if err != nil {
+			return out, err
+		}
+		for gone.Next() {
+			var created string
+			if err := gone.Scan(&created); err != nil {
+				gone.Close()
+				return out, err
+			}
+			if period.Holds(created) {
+				sum.Posts.Total++
+				sum.Posts.Removed++
+			}
+		}
+		if err := closeRows(gone); err != nil {
+			return out, err
+		}
 		add(&out.Posts, sum.Posts)
 		add(&out.Articles, sum.Articles)
 		out.Brands = append(out.Brands, sum)
@@ -298,6 +321,7 @@ func add(to *Counts, c Counts) {
 	to.Published += c.Published
 	to.Attention += c.Attention
 	to.Pages += c.Pages
+	to.Removed += c.Removed
 }
 
 // day is the start of t's day in the zone; week the Monday that starts its week.
@@ -336,9 +360,10 @@ func (l *Library) usage(ctx context.Context, out *Dashboard, ids []string, perio
 	for i, id := range ids {
 		args[i] = id
 	}
-	rs, err := l.db.QueryContext(ctx, `SELECT c.profile_id, c.id, c.title, c.tier, u.session_id, u.added_cents, u.active_seconds, u.created_at, u.added_input, u.added_cached
-		FROM chat_usage u JOIN conversations c ON c.id = u.conversation_id
-		WHERE c.profile_id IN (`+strings.TrimSuffix(strings.Repeat("?,", len(ids)), ",")+`) ORDER BY u.created_at, u.rowid`, args...)
+	// a deleted conversation's cost is still counted, under the name it had
+	rs, err := l.db.QueryContext(ctx, `SELECT COALESCE(c.profile_id, u.profile_id), u.conversation_id, COALESCE(c.title, u.title), COALESCE(c.tier, u.tier), c.id IS NULL, u.session_id, u.added_cents, u.active_seconds, u.created_at, u.added_input, u.added_cached
+		FROM chat_usage u LEFT JOIN conversations c ON c.id = u.conversation_id
+		WHERE COALESCE(c.profile_id, u.profile_id) IN (`+strings.TrimSuffix(strings.Repeat("?,", len(ids)), ",")+`) ORDER BY u.created_at, u.rowid`, args...)
 	if err != nil {
 		return err
 	}
@@ -357,7 +382,8 @@ func (l *Library) usage(ctx context.Context, out *Dashboard, ids []string, perio
 		var cents int
 		var seconds float64
 		var input, cached int64
-		if err := rs.Scan(&pid, &conv, &title, &tier, &sid, &cents, &seconds, &created, &input, &cached); err != nil {
+		var deleted bool
+		if err := rs.Scan(&pid, &conv, &title, &tier, &deleted, &sid, &cents, &seconds, &created, &input, &cached); err != nil {
 			return err
 		}
 		at, err := time.Parse(time.RFC3339, created)
@@ -374,7 +400,7 @@ func (l *Library) usage(ctx context.Context, out *Dashboard, ids []string, perio
 		}
 		s := sessions[key]
 		if s == nil {
-			s = &session{SessionSpend: SessionSpend{ConversationID: conv, ProfileID: pid, Title: title, Tier: tier}, before: before[key]}
+			s = &session{SessionSpend: SessionSpend{ConversationID: conv, ProfileID: pid, Title: title, Tier: tier, Deleted: deleted}, before: before[key]}
 			sessions[key] = s
 			order = append(order, key)
 		}

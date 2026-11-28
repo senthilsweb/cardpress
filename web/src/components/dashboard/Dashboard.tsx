@@ -15,6 +15,8 @@ import { Shell } from "@/components/shell/Rail";
 import { BootScreen } from "@/components/studio/BootScreen";
 import { SessionProvider } from "@/components/studio/SessionProvider";
 import { CostChart } from "./CostChart";
+import { ScoreBadge } from "@/components/studio/Scorecard";
+import type { CheckSummary } from "@/lib/chat";
 import { api } from "@/lib/api";
 import { cachedShare, duration, money, periodLabel, PERIODS, readPeriod, statusRows, tierLabel, toDay, writePeriod, type Counts, type Dashboard as Figures, type DashboardItem, type Period } from "@/lib/dashboard";
 import { defaultTimezone, formatInZone } from "@/lib/jobs";
@@ -60,6 +62,7 @@ function Page({ data }: { data: LibraryBoot }) {
   const [period, setPeriod] = useState<Period>(() => { const saved = readPref(PERIOD_KEY); return readPeriod(typeof saved === "string" ? saved : null); });
   const [figures, setFigures] = useState<Figures | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [grading, setGrading] = useState<CheckSummary | null>(null);
   const run = useRef(0);
 
   const load = useCallback(() => {
@@ -68,6 +71,8 @@ function Page({ data }: { data: LibraryBoot }) {
     api.dashboard({ profileId: all ? "" : brand, all, period, tz: defaultTimezone() })
       .then((d) => { if (mine === run.current) setFigures(d); })
       .catch((e) => { if (mine === run.current) { setFigures(null); setError(message(e)); } });
+    // how the grader has scored drafts; the page stands without it
+    api.checks({ profileId: brand, all }).then((r) => { if (mine === run.current) setGrading(r.summary); }, () => { if (mine === run.current) setGrading(null); });
   }, [brand, all, period]);
   useEffect(load, [load]);
   useEffect(() => { if (readPref(PERIOD_KEY) !== undefined || writePeriod(period) !== "30") savePref(PERIOD_KEY, writePeriod(period)); }, [period]);
@@ -187,6 +192,32 @@ function Page({ data }: { data: LibraryBoot }) {
 
                 <div className="grid gap-4 md:grid-cols-2">{counts("post", figures.posts)}{counts("article", figures.articles)}</div>
 
+                {grading && grading.graded > 0 && (
+                  <Block title="Draft checks">
+                    <dl className="grid grid-cols-3 gap-3 sm:max-w-md">
+                      {([["Average score", grading.average === undefined ? "–" : `${grading.average}%`], ["Passed", `${grading.passed} of ${grading.graded}`], ["Graded drafts", String(grading.graded)]] as const).map(([name, value]) => (
+                        <div key={name}><dt className="text-xs text-muted-foreground">{name}</dt><dd className="mt-0.5 text-2xl font-semibold tracking-tight">{value}</dd></div>
+                      ))}
+                    </dl>
+                    <Table aria-label="Latest checks" className="mt-4">
+                      <TableHeader><TableRow><TableHead>Draft</TableHead><TableHead>Type</TableHead><TableHead>Score</TableHead><TableHead className="text-right">Checked</TableHead></TableRow></TableHeader>
+                      <TableBody>
+                        {grading.recent.map((k) => (
+                          <TableRow key={k.draftId}>
+                            <TableCell className="max-w-64 truncate">{k.deleted
+                              ? <span className="text-muted-foreground">{k.title || "Untitled"} (deleted)</span>
+                              : <a className="hover:underline" href={studioHref(`?brand=${encodeURIComponent(k.profileId)}&draft=${encodeURIComponent(k.draftId)}`)}>{k.title || "Untitled"}</a>}</TableCell>
+                            <TableCell className="text-muted-foreground">{k.kind === "article" ? "Article" : "Post"}</TableCell>
+                            <TableCell><ScoreBadge score={k.score} passed={k.passed} /></TableCell>
+                            <TableCell className="whitespace-nowrap text-right text-xs text-muted-foreground">{formatInZone(k.at)}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                    <p className="mt-3 text-xs text-muted-foreground">The grader's newest score of each first draft, as points given out of points possible. All time.</p>
+                  </Block>
+                )}
+
                 <Block title={`Assistant · ${periodLabel(period)}`}>
                   <dl className={cn("grid grid-cols-2 gap-3", cachedShare(u) ? "sm:grid-cols-3 lg:grid-cols-6" : "sm:grid-cols-5")}>
                     {([["Cost", money(u.costCents)], ["Sessions", String(u.sessions)], ["Replies", String(u.replies)], ["Working time", duration(u.activeSeconds)], ["Average session", u.sessions ? money(Math.round(u.costCents / u.sessions)) : "–"], ...(cachedShare(u) ? [["Cached input", cachedShare(u)!] as const] : [])] as const).map(([name, value]) => (
@@ -195,7 +226,7 @@ function Page({ data }: { data: LibraryBoot }) {
                   </dl>
                   {figures.budget && <BudgetBar budget={figures.budget} className="mt-4 max-w-sm" />}
                   <div className="mt-4">{u.replies === 0 ? <p className="text-sm text-muted-foreground">No assistant cost is recorded in this period.</p> : <CostChart series={u.series} bucket={u.bucket} />}</div>
-                  <p className="mt-3 text-xs text-muted-foreground">List price of replies in the chat, in US dollars; not an invoice. Sessions started outside CardPress and deleted conversations are not counted.</p>
+                  <p className="mt-3 text-xs text-muted-foreground">List price of replies in the chat, in US dollars; not an invoice. Deleted conversations stay counted. Sessions started outside CardPress are not.</p>
                 </Block>
 
                 {u.largest.length > 0 && (
@@ -205,7 +236,9 @@ function Page({ data }: { data: LibraryBoot }) {
                       <TableBody className="tabular-nums">
                         {u.largest.map((s) => (
                           <TableRow key={`${s.conversationId}-${s.lastAt}`}>
-                            <TableCell className="max-w-0 truncate">{link(s.profileId, studioHref(`?conversation=${encodeURIComponent(s.conversationId)}`), s.title || "Conversation", "font-medium text-brand underline-offset-4 hover:underline")}{all && <span className="text-xs text-muted-foreground"> · {nameOf(s.profileId)}</span>}</TableCell>
+                            <TableCell className="max-w-0 truncate">{s.deleted
+                              ? <span className="text-muted-foreground">{s.title || "Conversation"} (deleted)</span>
+                              : link(s.profileId, studioHref(`?conversation=${encodeURIComponent(s.conversationId)}`), s.title || "Conversation", "font-medium text-brand underline-offset-4 hover:underline")}{all && <span className="text-xs text-muted-foreground"> · {nameOf(s.profileId)}</span>}</TableCell>
                             {tiers && <TableCell className="text-xs text-muted-foreground">{tierLabel(s.tier)}</TableCell>}
                             <TableCell className="text-right">{money(s.costCents)}</TableCell>
                             <TableCell className="text-right">{s.replies}</TableCell>

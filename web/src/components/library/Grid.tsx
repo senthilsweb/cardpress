@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { ScoreBadge } from "@/components/studio/Scorecard";
 import { ArrowDown, ArrowUp, ArrowUpDown, CalendarClock, Eye, ExternalLink, Globe, MoreHorizontal, PenLine, Trash2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -70,6 +71,7 @@ export function Grid({ items, columns, sort, onSort, selected, onSelected, loadi
       case "createdBy": return it.createdBy || "–";
       case "approvedBy": return it.approvedBy || "–";
       case "version": return it.version ? `v${it.version}` : "–";
+      case "score": return <ScoreBadge score={it.score} passed={it.checkPassed} />;
       case "planned": return it.plannedAt ? <span className="whitespace-nowrap">{formatInZone(it.plannedAt, it.timezone)}</span> : "–";
       case "page": {
         const p = pagePath(it);

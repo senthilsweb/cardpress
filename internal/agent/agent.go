@@ -48,6 +48,8 @@ type Source struct {
 	Truncated bool
 	// New marks a source the agent has not been given yet.
 	New bool
+	// Data is the file itself, for a PDF or a picture: the agent is given it to read. Text may then be empty.
+	Data []byte
 }
 
 // Versioned is an assistant that can say which version of its agents and of their content schema it is using.
@@ -193,6 +195,22 @@ type Check struct {
 	Round  int    `json:"round,omitempty"`
 	// Note says what was wrong when it did not pass.
 	Note string `json:"note,omitempty"`
+	// Score is the points given as a percentage of the points possible, when the grader gave a scorecard; PassMark is
+	// the percentage a draft passes at.
+	Score    *int        `json:"score,omitempty"`
+	PassMark int         `json:"passMark,omitempty"`
+	Items    []CheckItem `json:"items,omitempty"`
+}
+
+// CheckItem is one criterion of a scorecard. A must-pass one has no points: it passes or fails.
+type CheckItem struct {
+	N      int    `json:"n"`
+	Name   string `json:"name"`
+	Must   bool   `json:"must,omitempty"`
+	Passed bool   `json:"passed,omitempty"`
+	Points int    `json:"points,omitempty"` // possible
+	Got    int    `json:"got,omitempty"`
+	Why    string `json:"why,omitempty"`
 }
 
 // Output is one reply. Proposal is nil when the agent only talks (a question, or "I can't do that").

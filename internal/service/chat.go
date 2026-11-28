@@ -422,7 +422,11 @@ func (c *Chat) Delete(ctx context.Context, id string) error {
 		return err
 	}
 	defer tx.Rollback() //nolint:errcheck
-	for _, q := range []string{`DELETE FROM chat_usage WHERE conversation_id = ?`, `DELETE FROM chat_changes WHERE conversation_id = ?`, `DELETE FROM choices WHERE conversation_id = ?`, `DELETE FROM conversation_sources WHERE conversation_id = ?`, `DELETE FROM proposals WHERE conversation_id = ?`, `DELETE FROM chat_messages WHERE conversation_id = ?`} {
+	// what the conversation cost stays counted, under the name it had; it holds none of what was said
+	if _, err := tx.ExecContext(ctx, `UPDATE chat_usage SET title = COALESCE((SELECT title FROM conversations WHERE id = ?), title), tier = COALESCE((SELECT tier FROM conversations WHERE id = ?), tier) WHERE conversation_id = ?`, id, id, id); err != nil {
+		return err
+	}
+	for _, q := range []string{`DELETE FROM chat_changes WHERE conversation_id = ?`, `DELETE FROM choices WHERE conversation_id = ?`, `DELETE FROM conversation_sources WHERE conversation_id = ?`, `DELETE FROM proposals WHERE conversation_id = ?`, `DELETE FROM chat_messages WHERE conversation_id = ?`} {
 		if _, err := tx.ExecContext(ctx, q, id); err != nil {
 			return err
 		}
@@ -627,6 +631,9 @@ func (c *Chat) SendWith(ctx context.Context, id, content string, req ChatRequest
 		}
 	}
 
+	if err := c.keepChecks(ctx, studio, detail.Checks); err != nil {
+		return err
+	}
 	detail.Reports = out.Reports
 	if in.Restarted {
 		reply = restartNote + "\n\n" + reply
