@@ -8,7 +8,7 @@ import (
 )
 
 // A reply's verdicts are kept against their drafts; the newest one is what a draft shows; the summary counts them; and
-// they go when the draft does.
+// they stay when the draft is deleted.
 func TestChecksAreKept(t *testing.T) {
 	c, ctx := newChat(t, &spyAgent{}, &fakeFetcher{}), context.Background()
 	s := New(c.db)
@@ -50,7 +50,16 @@ func TestChecksAreKept(t *testing.T) {
 	if err := s.DeleteDraft(ctx, post.ID); err != nil {
 		t.Fatal(err)
 	}
-	if list, _ = c.Checks(ctx, "p"); len(list) != 1 {
-		t.Fatalf("%+v", list)
+	// a deleted draft's verdict stays, marked, and the figures do not move
+	list, _ = c.Checks(ctx, "p")
+	sum, _ := c.CheckSummary(ctx, "p")
+	gone := 0
+	for _, k := range list {
+		if k.Deleted {
+			gone++
+		}
+	}
+	if len(list) != 2 || gone != 1 || sum.Graded != 2 || sum.Average == nil || *sum.Average != 90 {
+		t.Fatalf("%+v %+v", list, sum)
 	}
 }

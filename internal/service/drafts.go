@@ -455,10 +455,12 @@ func (s *Studio) DeleteDraft(ctx context.Context, id string) error {
 	if d.Status != StatusDraft {
 		return fmt.Errorf("%w: bring this %s back to draft before deleting it", ErrConflict, d.Kind)
 	}
-	for _, q := range []string{`DELETE FROM writing_requests WHERE draft_id = ?`, `DELETE FROM draft_checks WHERE draft_id = ?`} {
-		if _, err := s.db.ExecContext(ctx, q, id); err != nil {
-			return err
-		}
+	if _, err := s.db.ExecContext(ctx, `DELETE FROM writing_requests WHERE draft_id = ?`, id); err != nil {
+		return err
+	}
+	// how it was graded stays, under the title it had, so that the scores already shown do not change
+	if _, err := s.db.ExecContext(ctx, `UPDATE draft_checks SET title = ? WHERE draft_id = ?`, d.Title, id); err != nil {
+		return err
 	}
 	if _, err := s.db.ExecContext(ctx, `DELETE FROM drafts WHERE id = ?`, id); err != nil {
 		return err

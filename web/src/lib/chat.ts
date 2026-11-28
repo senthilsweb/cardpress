@@ -52,7 +52,7 @@ export interface CheckItem { n: number; name: string; must?: boolean; passed?: b
 /** The grader's verdict. `score` is a percentage, there when the grader gave a scorecard. */
 export interface ReplyCheck { kind: DraftKind; passed: boolean; round?: number; note?: string; score?: number; passMark?: number; items?: CheckItem[] }
 /** The grader's newest verdict on a draft, as it is kept. */
-export interface DraftCheck extends Omit<ReplyCheck, "kind"> { draftId: string; profileId: string; kind: DraftKind; title?: string; at: string }
+export interface DraftCheck extends Omit<ReplyCheck, "kind"> { draftId: string; profileId: string; kind: DraftKind; title?: string; /** The draft was deleted; its verdict is kept. */ deleted?: boolean; at: string }
 export interface CheckSummary { graded: number; passed: number; average?: number; recent: DraftCheck[] }
 /** The assistant's short answer. One with no outcome was not reported: its last words, or a note from the studio. */
 export interface ReplyReport { outcome?: "done" | "needs_answer" | "not_done"; message: string; points?: string[]; question?: string; answers?: string[]; next?: string }

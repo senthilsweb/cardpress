@@ -17,6 +17,9 @@
 - [x] The scorecard under the reply, the Score column in the library, Draft checks on the dashboard
 - [x] Tests, browser check (`scripts/record-demo/check-scores.mjs`)
 
+## Bolt 5: what happened stays counted
+- [x] Migration 0037; cost kept when a conversation is deleted, scores when a draft is, a published post when it is; tests
+
 ## Bolt 4: docs
 - [x] Assistant, data model, user guide
 

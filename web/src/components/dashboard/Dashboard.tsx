@@ -204,7 +204,9 @@ function Page({ data }: { data: LibraryBoot }) {
                       <TableBody>
                         {grading.recent.map((k) => (
                           <TableRow key={k.draftId}>
-                            <TableCell className="max-w-64 truncate"><a className="hover:underline" href={studioHref(`?brand=${encodeURIComponent(k.profileId)}&draft=${encodeURIComponent(k.draftId)}`)}>{k.title || "Untitled"}</a></TableCell>
+                            <TableCell className="max-w-64 truncate">{k.deleted
+                              ? <span className="text-muted-foreground">{k.title || "Untitled"} (deleted)</span>
+                              : <a className="hover:underline" href={studioHref(`?brand=${encodeURIComponent(k.profileId)}&draft=${encodeURIComponent(k.draftId)}`)}>{k.title || "Untitled"}</a>}</TableCell>
                             <TableCell className="text-muted-foreground">{k.kind === "article" ? "Article" : "Post"}</TableCell>
                             <TableCell><ScoreBadge score={k.score} passed={k.passed} /></TableCell>
                             <TableCell className="whitespace-nowrap text-right text-xs text-muted-foreground">{formatInZone(k.at)}</TableCell>
@@ -224,7 +226,7 @@ function Page({ data }: { data: LibraryBoot }) {
                   </dl>
                   {figures.budget && <BudgetBar budget={figures.budget} className="mt-4 max-w-sm" />}
                   <div className="mt-4">{u.replies === 0 ? <p className="text-sm text-muted-foreground">No assistant cost is recorded in this period.</p> : <CostChart series={u.series} bucket={u.bucket} />}</div>
-                  <p className="mt-3 text-xs text-muted-foreground">List price of replies in the chat, in US dollars; not an invoice. Sessions started outside CardPress and deleted conversations are not counted.</p>
+                  <p className="mt-3 text-xs text-muted-foreground">List price of replies in the chat, in US dollars; not an invoice. Deleted conversations stay counted. Sessions started outside CardPress are not.</p>
                 </Block>
 
                 {u.largest.length > 0 && (
@@ -234,7 +236,9 @@ function Page({ data }: { data: LibraryBoot }) {
                       <TableBody className="tabular-nums">
                         {u.largest.map((s) => (
                           <TableRow key={`${s.conversationId}-${s.lastAt}`}>
-                            <TableCell className="max-w-0 truncate">{link(s.profileId, studioHref(`?conversation=${encodeURIComponent(s.conversationId)}`), s.title || "Conversation", "font-medium text-brand underline-offset-4 hover:underline")}{all && <span className="text-xs text-muted-foreground"> · {nameOf(s.profileId)}</span>}</TableCell>
+                            <TableCell className="max-w-0 truncate">{s.deleted
+                              ? <span className="text-muted-foreground">{s.title || "Conversation"} (deleted)</span>
+                              : link(s.profileId, studioHref(`?conversation=${encodeURIComponent(s.conversationId)}`), s.title || "Conversation", "font-medium text-brand underline-offset-4 hover:underline")}{all && <span className="text-xs text-muted-foreground"> · {nameOf(s.profileId)}</span>}</TableCell>
                             {tiers && <TableCell className="text-xs text-muted-foreground">{tierLabel(s.tier)}</TableCell>}
                             <TableCell className="text-right">{money(s.costCents)}</TableCell>
                             <TableCell className="text-right">{s.replies}</TableCell>

@@ -9,17 +9,19 @@ import (
 
 // DraftCheck is the grader's newest verdict on a draft.
 type DraftCheck struct {
-	DraftID   string            `json:"draftId"`
-	ProfileID string            `json:"profileId"`
-	Kind      string            `json:"kind"`
-	Title     string            `json:"title,omitempty"`
-	Score     *int              `json:"score,omitempty"`
-	PassMark  int               `json:"passMark,omitempty"`
-	Passed    bool              `json:"passed"`
-	Round     int               `json:"round,omitempty"`
-	Note      string            `json:"note,omitempty"`
-	Items     []agent.CheckItem `json:"items,omitempty"`
-	At        string            `json:"at"`
+	DraftID   string `json:"draftId"`
+	ProfileID string `json:"profileId"`
+	Kind      string `json:"kind"`
+	Title     string `json:"title,omitempty"`
+	// Deleted says the draft is gone; its verdict is kept.
+	Deleted  bool              `json:"deleted,omitempty"`
+	Score    *int              `json:"score,omitempty"`
+	PassMark int               `json:"passMark,omitempty"`
+	Passed   bool              `json:"passed"`
+	Round    int               `json:"round,omitempty"`
+	Note     string            `json:"note,omitempty"`
+	Items    []agent.CheckItem `json:"items,omitempty"`
+	At       string            `json:"at"`
 }
 
 // keepChecks records the verdicts of a reply against the drafts they were about.
@@ -46,17 +48,17 @@ func (c *Chat) keepChecks(ctx context.Context, st *agent.Studio, checks []agent.
 		if k.Score != nil {
 			score = *k.Score
 		}
-		if _, err := c.db.ExecContext(ctx, `INSERT INTO draft_checks (id, draft_id, conversation_id, profile_id, kind, score, pass_mark, passed, round, note, items, created_at)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			newID(), draft, st.ConversationID, st.ProfileID, k.Kind, score, k.PassMark, boolInt(k.Passed), k.Round, k.Note, string(items), c.stamp()); err != nil {
+		if _, err := c.db.ExecContext(ctx, `INSERT INTO draft_checks (id, draft_id, conversation_id, profile_id, kind, title, score, pass_mark, passed, round, note, items, created_at)
+			VALUES (?, ?, ?, ?, ?, COALESCE((SELECT title FROM drafts WHERE id = ?), ''), ?, ?, ?, ?, ?, ?, ?)`,
+			newID(), draft, st.ConversationID, st.ProfileID, k.Kind, draft, score, k.PassMark, boolInt(k.Passed), k.Round, k.Note, string(items), c.stamp()); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-const newestChecks = `SELECT k.draft_id, k.profile_id, k.kind, COALESCE(d.title, ''), k.score, k.pass_mark, k.passed, k.round, k.note, k.items, k.created_at
-	FROM draft_checks k JOIN drafts d ON d.id = k.draft_id
+const newestChecks = `SELECT k.draft_id, k.profile_id, k.kind, COALESCE(d.title, k.title), d.id IS NULL, k.score, k.pass_mark, k.passed, k.round, k.note, k.items, k.created_at
+	FROM draft_checks k LEFT JOIN drafts d ON d.id = k.draft_id
 	WHERE k.id = (SELECT id FROM draft_checks WHERE draft_id = k.draft_id ORDER BY created_at DESC, id DESC LIMIT 1)`
 
 func (c *Chat) scanChecks(ctx context.Context, query string, args ...any) ([]DraftCheck, error) {
@@ -69,7 +71,7 @@ func (c *Chat) scanChecks(ctx context.Context, query string, args ...any) ([]Dra
 		var k DraftCheck
 		var passed int
 		var items string
-		if err := rows.Scan(&k.DraftID, &k.ProfileID, &k.Kind, &k.Title, &k.Score, &k.PassMark, &passed, &k.Round, &k.Note, &items, &k.At); err != nil {
+		if err := rows.Scan(&k.DraftID, &k.ProfileID, &k.Kind, &k.Title, &k.Deleted, &k.Score, &k.PassMark, &passed, &k.Round, &k.Note, &items, &k.At); err != nil {
 			rows.Close()
 			return nil, err
 		}

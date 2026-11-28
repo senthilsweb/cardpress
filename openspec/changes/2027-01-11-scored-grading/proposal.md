@@ -23,5 +23,15 @@
 | Tiers | Standard as before; Strong is Sonnet for every role; no tier on Opus |
 | Contract | Manifest version 9: `outcomes.*.pass_mark`; a `source` block may have `path`. CardPress first, then the agents |
 
+## What happened stays counted
+Asked for before the release: deleting must not change the figures.
+
+| Deleted | Stays |
+|---|---|
+| A conversation | What it cost, on the dashboard, under the name it had (`chat_usage` keeps its brand, title and tier). The monthly budget ledger never lost it |
+| A draft | Its scores (`draft_checks`, with its title), in the dashboard's average and list |
+| A post that went out | Counted as "Published, since deleted" (`deleted_posts`) |
+| A brand | Nothing but the monthly spend ledger, as before: the brand itself is gone |
+
 ## Not in this change
 A pass mark or weights set per brand; scores for revisions after the first draft; removing the Best tier's agents from the service (they are left unused).

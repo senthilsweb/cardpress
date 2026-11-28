@@ -50,9 +50,10 @@ func (c *Chat) recordUsage(ctx context.Context, convID, messageID, sessionID, pr
 	}
 	added := max(0, u.TotalCents-before)
 	if _, err := tx.ExecContext(ctx, `INSERT INTO chat_usage (id, conversation_id, message_id, session_id, total_cents, added_cents, active_seconds, created_at,
-		total_input, total_cached, added_input, added_cached) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		total_input, total_cached, added_input, added_cached, profile_id, title, tier)
+		SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE((SELECT title FROM conversations WHERE id = ?), ''), COALESCE((SELECT tier FROM conversations WHERE id = ?), '')`,
 		newID(), convID, messageID, sessionID, u.TotalCents, added, u.ActiveSeconds, c.stamp(),
-		u.InputTokens, u.CachedTokens, max(0, u.InputTokens-input), max(0, u.CachedTokens-cached)); err != nil {
+		u.InputTokens, u.CachedTokens, max(0, u.InputTokens-input), max(0, u.CachedTokens-cached), profileID, convID, convID); err != nil {
 		return err
 	}
 	if added > 0 {

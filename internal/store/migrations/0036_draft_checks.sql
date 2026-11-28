@@ -1,5 +1,5 @@
 -- How the grader scored a first draft: one row for each verdict, kept so that the library and the dashboard can show
--- it. score is the points given as a percentage of the points possible, NULL when the grader gave no scorecard. items
+-- it. A verdict stays when its draft is deleted, with the title the draft had, so the figures do not change. score is the points given as a percentage of the points possible, NULL when the grader gave no scorecard. items
 -- is the scorecard as JSON.
 CREATE TABLE draft_checks (
   id              TEXT PRIMARY KEY,
@@ -7,6 +7,7 @@ CREATE TABLE draft_checks (
   conversation_id TEXT    NOT NULL,
   profile_id      TEXT    NOT NULL,
   kind            TEXT    NOT NULL,
+  title           TEXT    NOT NULL DEFAULT '',
   score           INTEGER,
   pass_mark       INTEGER NOT NULL DEFAULT 0,
   passed          INTEGER NOT NULL,
