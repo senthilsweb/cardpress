@@ -60,5 +60,5 @@ Recorded as each bolt completes, from 2026-11-27. The changes between the table 
 | Settings layout | An optional brand logo, kept in the brand's record | [settings-layout](https://github.com/senthilsweb/cardpress/tree/main/openspec/changes/2027-01-09-settings-layout) |
 | Writing contracts | A strict request and reply schema for posts, articles and greetings, described once | [writing-contracts](https://github.com/senthilsweb/cardpress/tree/main/openspec/changes/2027-01-10-writing-contracts) |
 | Writing contracts | CardPress sends the request and refuses a save that does not fit; Greeting in the chat | [writing-contracts](https://github.com/senthilsweb/cardpress/tree/main/openspec/changes/2027-01-10-writing-contracts) |
-| Writing contracts | The writers save through their kind's tool (agent project, not yet applied) | [writing-contracts](https://github.com/senthilsweb/cardpress/tree/main/openspec/changes/2027-01-10-writing-contracts) |
+| Writing contracts | The writers save through their kind's tool (agent project) | [writing-contracts](https://github.com/senthilsweb/cardpress/tree/main/openspec/changes/2027-01-10-writing-contracts) |
 | Writing contracts | Docs and contract version 8 | [writing-contracts](https://github.com/senthilsweb/cardpress/tree/main/openspec/changes/2027-01-10-writing-contracts) |

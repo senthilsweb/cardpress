@@ -17,6 +17,6 @@
 - [x] Tools, contract version 8, data model, user guide
 
 ## Release
-- [ ] Deploy CardPress (ask first)
-- [ ] Apply the agents and set the new manifest (ask first)
+- [x] Deploy CardPress: v0.8.0, 2026-11-28 19:00 UTC (PR #39; migration 0035)
+- [x] Apply the agents and set the new manifest: 2026-11-28 19:00 UTC (cardpress-agent PR #4; coordinator version 11, manifest version 8)
 - [ ] One real post and one real greeting (ask first: they cost money)
