@@ -40,15 +40,16 @@ API key; a brand's credit is only a number in CardPress.
 - **Tax.** Worked out and collected by Stripe Tax, shown as its own line; never part of the credit.
 
 ## Storage
-Each plan has a storage limit for a brand's library, held in the `plans` table. The library shows what is used as a bar;
+Each plan has a storage limit for a brand's library, held in the `plans` table. Today one limit for every brand is set
+on the server (`BrandLimit`); it becomes the plan's. The library shows what is used as a bar;
 an upload that would pass the limit is refused with the reason; nothing is deleted when a plan gets smaller, but nothing
 can be added until the brand is under its limit.
 
 | Plan | Library (to confirm) | Largest file |
 |---|---|---|
 | Free | none | card pictures only, as today |
-| Starter | 1 GB | 10 MB, as today |
-| Larger | 10 GB | 10 MB |
+| Starter | 1 GB | pictures 10 MB, PDFs 20 MB, as today |
+| Larger | 10 GB | the same |
 
 Files are kept in the database today, on a 1 GB volume. Before storage is sold, files have to move to object storage,
 or the volume has to grow with the customers. This is a piece of work of its own.
