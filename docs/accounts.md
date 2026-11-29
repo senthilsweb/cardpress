@@ -29,6 +29,7 @@ There is no email: nothing is verified by mail and a forgotten password is not e
 | Sees | everyone's brands, drafts and posts | their own | their own |
 | Makes brands (workspaces) | yes | yes, as many as they like | yes, as many as they like |
 | Writes and edits drafts, saves versions | yes | yes | yes |
+| Uses the [chat assistant](cma-agent.md#who-can-use-it) | in their own brands | in their own brands | in their own brands |
 | Brings an item back to draft | yes | yes | yes |
 | Deletes a draft | yes | their own | their own |
 | **Approves**, plans an article's date | any | their own | no |

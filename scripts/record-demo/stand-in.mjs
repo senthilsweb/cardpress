@@ -12,12 +12,13 @@ const POST = {
 
 export function startStandIn({ app, key, port }) {
   const sessions = new Map();
+  const vaults = new Map(); // a person's vault and the key it holds
 
   // one MCP call: a fresh session each time keeps this short
-  async function rpc(method, params, session, notify = false) {
+  async function rpc(method, params, session, notify = false, token = key()) {
     const res = await fetch(`${app}/mcp`, {
       method: "POST",
-      headers: { "content-type": "application/json", accept: "application/json, text/event-stream", authorization: `Bearer ${key()}`, ...(session ? { "mcp-session-id": session } : {}) },
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream", authorization: `Bearer ${token}`, ...(session ? { "mcp-session-id": session } : {}) },
       body: JSON.stringify({ jsonrpc: "2.0", method, params, ...(notify ? {} : { id: 1 }) }),
     });
     const raw = await res.text();
@@ -25,10 +26,10 @@ export function startStandIn({ app, key, port }) {
     const data = raw.split("\n").filter((l) => l.startsWith("data:")).map((l) => l.slice(5));
     return { session: res.headers.get("mcp-session-id"), body: JSON.parse(data.at(-1) ?? raw) };
   }
-  async function tool(name, args) {
-    const { session } = await rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "stand-in", version: "1" } });
-    await rpc("notifications/initialized", {}, session, true);
-    const { body } = await rpc("tools/call", { name, arguments: args }, session);
+  async function tool(name, args, token = key()) {
+    const { session } = await rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "stand-in", version: "1" } }, undefined, false, token);
+    await rpc("notifications/initialized", {}, session, true, token);
+    const { body } = await rpc("tools/call", { name, arguments: args }, session, false, token);
     if (body.error || body.result?.isError) throw new Error(`${name}: ${JSON.stringify(body).slice(0, 300)}`);
     return body.result.structuredContent ?? JSON.parse(body.result.content[0].text);
   }
@@ -41,6 +42,8 @@ export function startStandIn({ app, key, port }) {
   }
 
   async function run(s, text, outcome) {
+    // the tools act as whoever the session's vault belongs to
+    const call = (name, args) => tool(name, args, vaults.get(s.vault) ?? key());
     // a session at its spending limit stops instead of working; each reply costs 4 cents
     if (s.budget && s.cents + 4 > s.budget) {
       s.cents = s.budget;
@@ -58,7 +61,7 @@ export function startStandIn({ app, key, port }) {
           question: "Write the post as well?", answers: ["Yes", "No", "Only a short one, for later this week"],
         };
         const use = emit(s, { type: "agent.mcp_tool_use", name: "report_reply", input: ask, mcp_server_name: "cardpress" });
-        await tool("report_reply", ask);
+        await call("report_reply", ask);
         emit(s, { type: "agent.mcp_tool_result", mcp_tool_use_id: use.id, is_error: false });
         if (outcome) {
           emit(s, { type: "session.status_idle", stop_reason: { type: "end_turn" } });
@@ -71,17 +74,17 @@ export function startStandIn({ app, key, port }) {
       emit(s, { type: "session.thread_created", agent_name: "greetings-writer", session_thread_id: "t" });
       await sleep(600);
       used("get_draft");
-      const draft = await tool("get_draft", { id: studio.post });
+      const draft = await call("get_draft", { id: studio.post });
       // saved through the tool of the job's kind, as a writer does; the job is read with the draft
       const job = draft.writingRequest?.kind ?? "post";
       const whole = { draftId: studio.post, revision: draft.revision, title: "Thanksgiving", body: POST.body, hashtags: POST.hashtags, altText: POST.altText, headline: POST.card.headline, note: "From the stand-in." };
       if (job === "greeting") Object.assign(whole, { occasion: "thanksgiving", headlineOptions: ["Giving Thanks", "With Gratitude"] });
       used(`save_${job}`);
-      await tool(`save_${job}`, whole);
+      await call(`save_${job}`, whole);
       used("update_card_text");
-      await tool("update_card_text", { draftId: studio.post, changes: POST.card });
+      await call("update_card_text", { draftId: studio.post, changes: POST.card });
       used("offer_choices");
-      await tool("offer_choices", {
+      await call("offer_choices", {
         conversationId: studio.conversationId, draftId: studio.post,
         fields: [{ field: "headline", options: [{ value: "Thanksgiving!" }, { value: "Giving Thanks", note: "quieter" }, { value: "With Gratitude", note: "formal" }] }],
       });
@@ -90,7 +93,7 @@ export function startStandIn({ app, key, port }) {
         points: ["Thanks readers and contributors", "Signed from the team"], next: "Pick a headline, or ask for more.",
       };
       const use = emit(s, { type: "agent.mcp_tool_use", name: "report_reply", input: report, mcp_server_name: "cardpress" });
-      await tool("report_reply", report);
+      await call("report_reply", report);
       emit(s, { type: "agent.mcp_tool_result", mcp_tool_use_id: use.id, is_error: false });
     } catch (e) {
       console.error("stand-in:", e.message);
@@ -115,9 +118,13 @@ export function startStandIn({ app, key, port }) {
     if (req.method === "POST" && path === "/v1/sessions") {
       const id = `sesn_${sessions.size + 1}`;
       const cap = Number(JSON.parse(raw || "{}").budget?.max_list_cost?.amount) || 0;
-      sessions.set(id, { id, events: [], listeners: new Set(), n: 0, cents: 0, budget: cap });
+      sessions.set(id, { id, events: [], listeners: new Set(), n: 0, cents: 0, budget: cap, vault: JSON.parse(raw || "{}").vault_ids?.[0] });
       return reply({ id, type: "session" });
     }
+    if (req.method === "POST" && path === "/v1/vaults") { const id = `vlt_${vaults.size + 1}`; vaults.set(id, ""); return reply({ id, type: "vault" }); }
+    const held = /^\/v1\/vaults\/([^/]+)\/credentials$/.exec(path);
+    if (req.method === "POST" && held) { vaults.set(held[1], JSON.parse(raw || "{}").auth?.token); return reply({ id: "vcrd_1", type: "vault_credential" }); }
+    if (req.method === "GET" && path === "/stand-in/vaults") return reply({ vaults: vaults.size });
     if (req.method === "POST" && path.startsWith("/v1/files")) { files.push(raw.length); return reply({ id: `file_${files.length}`, type: "file", filename: "upload", size_bytes: raw.length }); }
     if (req.method === "POST" && path.endsWith("/resources")) { attached.push(JSON.parse(raw || "{}")); return reply({ id: `sesrsc_${attached.length}`, type: "file", ...JSON.parse(raw || "{}") }); }
     if (req.method === "GET" && path === "/stand-in/attached") return reply({ files: files.length, attached });

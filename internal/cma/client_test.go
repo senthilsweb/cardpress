@@ -92,9 +92,18 @@ func (f *fake) deliver(kind, text string) (string, error) {
 	return id, nil
 }
 
-func (f *fake) newSession(_ context.Context, _, agentID, version string) (string, error) {
+func (f *fake) newSession(_ context.Context, _, agentID, version, vault string) (string, error) {
+	if vault != "" {
+		f.mu.Lock()
+		f.log = append(f.log, "vault "+vault)
+		f.mu.Unlock()
+	}
 	f.started = append(f.started, agentID+"@"+version)
 	return "sesn_1", nil
+}
+
+func (f *fake) newVault(_ context.Context, name, token string) (string, error) {
+	return "vlt_" + name, nil
 }
 func (f *fake) sendMessage(_ context.Context, _ string, text string) (string, error) {
 	return f.deliver("user.message", text)
@@ -384,7 +393,7 @@ func TestSDKCallsHaveTheRightShape(t *testing.T) {
 	defer srv.Close()
 	a := newSDKAPI(Config{Manifest: manifest, BudgetCents: 250, APIKey: "k", WorkspaceID: "wrkspc_1", BaseURL: srv.URL})
 	ctx := context.Background()
-	if sid, err := a.newSession(ctx, "T", "agent_1", "3"); err != nil || sid != "sesn_1" {
+	if sid, err := a.newSession(ctx, "T", "agent_1", "3", ""); err != nil || sid != "sesn_1" {
 		t.Fatal(err)
 	}
 	for _, want := range []string{`"id":"agent_1"`, `"version":3`, `"environment_id":"env_1"`, `"vault_ids":["vlt_1"]`, `"amount":"250"`} {

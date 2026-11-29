@@ -78,6 +78,15 @@ type Tiered interface {
 	CreateSessionOn(ctx context.Context, tier string) (string, error)
 }
 
+// Personal is an assistant that can act as the person who is chatting: each person has a vault holding a key of
+// theirs, and a session started with it works as that person.
+type Personal interface {
+	// NewVault makes a vault that holds token for the studio's tools, and returns its id.
+	NewVault(ctx context.Context, name, token string) (string, error)
+	// CreateSessionWith starts a session on a tier's agents that uses the vault.
+	CreateSessionWith(ctx context.Context, tier, vault string) (string, error)
+}
+
 // Contracted is an assistant whose agents work to the writing contracts: it is sent a request for each item it is to
 // write, its writers save with a tool held to the reply's schema, and "greeting" may be ticked.
 type Contracted interface {

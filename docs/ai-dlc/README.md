@@ -65,3 +65,5 @@ Recorded as each bolt completes, from 2026-11-27. The changes between the table 
 | Scored grading | The agents: weighted rubrics with a pass mark, card words in every reply, the person's tone first | [scored-grading](https://github.com/senthilsweb/cardpress/tree/main/openspec/changes/2027-01-11-scored-grading) |
 | Scored grading | Files: a PDF or a picture is put into the session for the agents to read | [scored-grading](https://github.com/senthilsweb/cardpress/tree/main/openspec/changes/2027-01-11-scored-grading) |
 | Scored grading | Scores: the scorecard under the reply, kept in a table, shown in the library and on the dashboard | [scored-grading](https://github.com/senthilsweb/cardpress/tree/main/openspec/changes/2027-01-11-scored-grading) |
+| Chat for everyone | The assistant acts as whoever is chatting: a vault and a key for each person | [chat-for-everyone](https://github.com/senthilsweb/cardpress/tree/main/openspec/changes/2027-01-13-chat-for-everyone) |
+| Chat for everyone | Editors and writers use the chat in their own brands | [chat-for-everyone](https://github.com/senthilsweb/cardpress/tree/main/openspec/changes/2027-01-13-chat-for-everyone) |

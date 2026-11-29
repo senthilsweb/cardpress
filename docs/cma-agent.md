@@ -94,7 +94,12 @@ by the save: the writer reports them and the coordinator puts them there.
 
 ## Who can use it
 
-With accounts on, **only the admin** can send messages, and only in **brands the admin owns**. The vault holds one key, which acts as that one account, so store a key of the admin who will chat. Per-person keys are not built yet.
+Admins, editors and writers can send messages, each in **brands they own**. The agents act as whoever is chatting:
+
+- On a person's first message CardPress makes an [API key](accounts.md) for them with the Editor scope, makes a vault at the agent service, and stores the key there for the studio's MCP address. Sessions started for that person use that vault. The key is not listed among their own keys; a disabled account's key stops working. The security log records it.
+- The key reaches only that person's brands, an admin's too, and can do no more than the person may: a writer's assistant cannot approve or publish.
+- The manifest's vault is used only to continue conversations that were started with it, which are the admin's.
+- **Everyone spends the same Anthropic account.** Set a monthly amount under **AI Assistant → Overview**, and for a brand under **Brand assistant**, before letting others chat.
 
 ## What happens in a conversation
 

@@ -49,7 +49,7 @@ export function AssistantSettings() {
       {error && !data && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {!info && !error && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</p>}
       {info && (
-        <FormSection title="Connection" about="Set up on the server. It works for administrators, in their own brands.">
+        <FormSection title="Connection" about="Set up on the server. Everyone who can write uses it, in their own brands.">
           <dl className="grid grid-cols-[8rem_1fr] items-center gap-y-3 text-sm">
             <dt className="text-muted-foreground">Status</dt>
             <dd><Badge variant={agent?.ready ? "brand" : "outline"}>{agent?.ready ? "Connected" : "Not set up"}</Badge></dd>

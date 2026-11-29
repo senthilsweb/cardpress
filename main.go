@@ -158,11 +158,12 @@ func main() {
 		keep = service.DefaultSessionCache
 	}
 	accounts := service.NewAccounts(db.DB, service.AccountsOptions{DefaultRole: cfg.DefaultRole, SignupClosed: cfg.SignupClosed, AdminEmail: cfg.AdminEmail, SessionIdle: cfg.SessionIdle, SessionMax: cfg.SessionMax, SessionCache: keep})
+	chat.Keys = accounts
 	opts := api.Options{
 		Build:              buildInfo(),
 		Events:             events,
 		Notes:              studio,
-		AssistantAdminOnly: cfg.Agent == "cma", // its tools act as one account, so only the admin may use it
+		AssistantAdminOnly: cfg.Agent == "cma" && !chat.Personal(), // an assistant whose tools act as one account is the admin's only
 		Accounts:           accounts, Studio: studio, Settings: settings, Publishing: publisher, Library: service.NewLibrary(db.DB), Media: newMedia(db.DB, cfg), Chat: chat, Token: cfg.APIToken, CORSOrigins: cfg.CORSOrigins,
 		LocalGuard: cfg.APIToken == "", AllowedHosts: cfg.AllowedHosts, ClientIPHeader: cfg.ClientIPHeader, Version: version, DBDriver: db.Driver,
 	}
