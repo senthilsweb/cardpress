@@ -61,8 +61,18 @@ func (c *Client) CreateSession(ctx context.Context) (string, error) {
 
 // CreateSessionOn starts a managed session on a tier's agents; the default tier for one that is not on offer.
 func (c *Client) CreateSessionOn(ctx context.Context, tier string) (string, error) {
+	return c.CreateSessionWith(ctx, tier, "")
+}
+
+// CreateSessionWith is CreateSessionOn with a person's vault, so that the agents work as that person.
+func (c *Client) CreateSessionWith(ctx context.Context, tier, vault string) (string, error) {
 	t := c.m.tier(tier)
-	return c.api.newSession(ctx, "CardPress conversation", t.AgentID, t.AgentVersion)
+	return c.api.newSession(ctx, "CardPress conversation", t.AgentID, t.AgentVersion, vault)
+}
+
+// NewVault makes a vault that holds a person's key for the studio's tools.
+func (c *Client) NewVault(ctx context.Context, name, token string) (string, error) {
+	return c.api.newVault(ctx, name, token)
 }
 
 // Contracts says the manifest's agents work to the writing contracts.

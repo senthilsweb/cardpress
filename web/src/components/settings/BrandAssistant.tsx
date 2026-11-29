@@ -91,7 +91,7 @@ export function BrandAssistant({ profileId }: { profileId: string }) {
           </Select>
         </div>
       </FormSection>
-      <FormSection title="Budget" optional about="What the assistant may cost this brand in a calendar month.">
+      <FormSection title="Budget" optional about="What the assistant may cost this brand in a calendar month. Without one, each person's own monthly limit applies.">
         <BudgetBar budget={data.budget} className="max-w-md" />
         <div className="flex flex-wrap gap-4">
           <div className="space-y-1.5">

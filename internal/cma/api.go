@@ -17,7 +17,10 @@ import (
 // sessionAPI is the part of the Managed Agents API the client uses. The real one wraps the SDK; tests use a scripted fake.
 type sessionAPI interface {
 	// newSession starts a session on an agent; version pins it when it is a number.
-	newSession(ctx context.Context, title, agentID, version string) (string, error)
+	// vault is the vault the session uses; empty is the manifest's own.
+	newSession(ctx context.Context, title, agentID, version, vault string) (string, error)
+	// newVault makes a vault holding a key for the manifest's MCP address.
+	newVault(ctx context.Context, name, token string) (string, error)
 	sendMessage(ctx context.Context, sessionID, text string) (eventID string, err error)
 	sendOutcome(ctx context.Context, sessionID, description, rubric string, iterations int) (eventID string, err error)
 	interrupt(ctx context.Context, sessionID string) error
@@ -82,12 +85,15 @@ func gone(err error) error {
 	return err
 }
 
-func (a *sdkAPI) newSession(ctx context.Context, title, agentID, version string) (string, error) {
+func (a *sdkAPI) newSession(ctx context.Context, title, agentID, version, vault string) (string, error) {
 	m := a.cfg.Manifest
+	if vault == "" {
+		vault = m.VaultID
+	}
 	p := anthropic.BetaSessionNewParams{
 		Agent:         anthropic.BetaSessionNewParamsAgentUnion{OfString: anthropic.String(agentID)},
 		EnvironmentID: m.EnvironmentID,
-		VaultIDs:      []string{m.VaultID},
+		VaultIDs:      []string{vault},
 		Title:         anthropic.String(title),
 		Metadata:      map[string]string{"app": "cardpress"},
 	}
@@ -102,6 +108,21 @@ func (a *sdkAPI) newSession(ctx context.Context, title, agentID, version string)
 		return "", err
 	}
 	return s.ID, nil
+}
+
+func (a *sdkAPI) newVault(ctx context.Context, name, token string) (string, error) {
+	v, err := a.c.Beta.Vaults.New(ctx, anthropic.BetaVaultNewParams{DisplayName: name, Metadata: map[string]string{"app": "cardpress"}})
+	if err != nil {
+		return "", err
+	}
+	_, err = a.c.Beta.Vaults.Credentials.New(ctx, v.ID, anthropic.BetaVaultCredentialNewParams{
+		DisplayName: anthropic.String("CardPress MCP key"),
+		Auth:        anthropic.BetaVaultCredentialNewParamsAuthUnion{OfStaticBearer: &anthropic.BetaManagedAgentsStaticBearerCreateParams{Token: token, MCPServerURL: a.cfg.Manifest.MCPServerURL}},
+	})
+	if err != nil {
+		return "", err
+	}
+	return v.ID, nil
 }
 
 func (a *sdkAPI) send(ctx context.Context, sid string, e anthropic.BetaManagedAgentsEventParamsUnion) (string, error) {

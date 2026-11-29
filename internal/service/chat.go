@@ -146,15 +146,22 @@ func agentErr(format string, a ...any) error { return &AgentError{fmt.Sprintf(fo
 type Chat struct {
 	// Studio, when set, lets an assistant work in the studio: drafts are made for what is ticked, and changes reported.
 	Studio ChatStudio
-	// OwnBrandsOnly is for an assistant whose key sees only its owner's brands: a person may ask it to work in those only.
+	// OwnBrandsOnly is for an assistant whose tools act with a person's key, which reaches only their own brands: a person
+	// may ask it to work in those only.
 	OwnBrandsOnly bool
+	// Keys makes the keys an assistant acts as people with; without it the assistant has only its own vault.
+	Keys   AssistantKeys
+	vaults sync.Mutex
 	// MonthCents is what every brand together may spend in a month, as the server was started; 0 is no amount. An
 	// administrator's saved amount replaces it.
 	MonthCents int
-	db         *sql.DB
-	agent      agent.Client
-	fetch      SourceFetcher
-	now        func() time.Time
+	// PersonCents is what each person may spend in a month in brands without an amount, until an administrator saves
+	// another; 0 is no amount.
+	PersonCents int
+	db          *sql.DB
+	agent       agent.Client
+	fetch       SourceFetcher
+	now         func() time.Time
 
 	mu   sync.Mutex
 	busy map[string]bool
@@ -547,7 +554,7 @@ func (c *Chat) SendWith(ctx context.Context, id, content string, req ChatRequest
 		return err
 	}
 
-	session, err := c.session(ctx, id)
+	session, switched, err := c.session(ctx, id)
 	if err != nil {
 		return err
 	}
@@ -569,6 +576,14 @@ func (c *Chat) SendWith(ctx context.Context, id, content string, req ChatRequest
 		return err
 	}
 	in := agent.Input{SessionID: session, Sources: sources, Studio: studio, Allowance: allowance}
+	lost := false // an earlier session could not be continued, which the person is told
+	if switched { // a new session, as the person now writing: it is given what went before
+		in.Restarted = true
+		in.Sources = append([]agent.Source(nil), sources...)
+		for i := range in.Sources {
+			in.Sources[i].New = true
+		}
+	}
 	for _, m := range history {
 		if m.Status == ReplyFailed {
 			m.Content = failedInHistory
@@ -587,10 +602,10 @@ func (c *Chat) SendWith(ctx context.Context, id, content string, req ChatRequest
 		if _, derr := c.db.ExecContext(ctx, `UPDATE conversations SET session_id = '' WHERE id = ?`, id); derr != nil {
 			return derr
 		}
-		if session, err = c.session(ctx, id); err != nil {
+		if session, err = c.newSession(ctx, id); err != nil {
 			return err
 		}
-		in.SessionID, in.Restarted = session, true
+		in.SessionID, in.Restarted, lost = session, true, true
 		if studio != nil { // the new session has seen nothing, so it is told about the items afresh
 			if _, derr := c.db.ExecContext(ctx, `UPDATE conversations SET seen = '' WHERE id = ?`, id); derr != nil {
 				return derr
@@ -635,7 +650,7 @@ func (c *Chat) SendWith(ctx context.Context, id, content string, req ChatRequest
 		return err
 	}
 	detail.Reports = out.Reports
-	if in.Restarted {
+	if lost {
 		reply = restartNote + "\n\n" + reply
 		if len(detail.Reports) > 0 {
 			detail.Reports = append([]agent.Report{{Message: restartNote}}, detail.Reports...)
@@ -702,21 +717,60 @@ func (c *Chat) insertMessage(ctx context.Context, convID string, m ChatMessage) 
 	return m, err
 }
 
-func (c *Chat) session(ctx context.Context, id string) (string, error) {
-	var s, tier, profileID string
-	var err error
-	if err := c.db.QueryRowContext(ctx, `SELECT session_id, tier, profile_id FROM conversations WHERE id = ?`, id).Scan(&s, &tier, &profileID); err != nil {
+// session is the conversation's session at the agent, started when there is none. A session works as the person whose
+// vault it was started with, so when someone else writes in the conversation a new one is started as them; switched
+// then says the new session has to be told what went before.
+func (c *Chat) session(ctx context.Context, id string) (sid string, switched bool, err error) {
+	sid, err = c.sessionOf(ctx, id)
+	if err != nil || sid != "" {
+		return sid, false, err
+	}
+	var had string
+	if err := c.db.QueryRowContext(ctx, `SELECT session_id FROM conversations WHERE id = ?`, id).Scan(&had); err != nil {
+		return "", false, err
+	}
+	if had != "" { // it was someone else's: the items are told afresh to the new one
+		if _, err := c.db.ExecContext(ctx, `UPDATE conversations SET session_id = '', seen = '' WHERE id = ?`, id); err != nil {
+			return "", false, err
+		}
+	}
+	sid, err = c.newSession(ctx, id)
+	return sid, had != "", err
+}
+
+// sessionOf is the conversation's session when the caller may go on with it; empty when there is none or it works as
+// someone else. A session started with the server's own vault is the administrator's.
+func (c *Chat) sessionOf(ctx context.Context, id string) (string, error) {
+	var s, user string
+	if err := c.db.QueryRowContext(ctx, `SELECT session_id, session_user FROM conversations WHERE id = ?`, id).Scan(&s, &user); err != nil {
 		return "", err
 	}
-	if s != "" {
+	p, ok := PrincipalFrom(ctx)
+	if s == "" || !c.Personal() || !ok || p.User == nil {
 		return s, nil
+	}
+	if user == p.User.ID || (user == "" && p.Admin()) {
+		return s, nil
+	}
+	return "", nil
+}
+
+func (c *Chat) newSession(ctx context.Context, id string) (string, error) {
+	var s, tier, profileID string
+	var err error
+	if err := c.db.QueryRowContext(ctx, `SELECT tier, profile_id FROM conversations WHERE id = ?`, id).Scan(&tier, &profileID); err != nil {
+		return "", err
+	}
+	user, vault, err := c.vaultFor(ctx)
+	if err != nil {
+		return "", err
 	}
 	tiered, ok := c.agent.(agent.Tiered)
 	if !ok {
 		if s, err = c.agent.CreateSession(ctx); err != nil {
 			return "", agentErr("The agent could not start a session: %v", err)
 		}
-		_, err = c.db.ExecContext(ctx, `UPDATE conversations SET session_id = ? WHERE id = ?`, s, id)
+		_, err = c.db.ExecContext(ctx, `UPDATE conversations SET session_id = ?, session_user = '' WHERE id = ?`, s, id)
 		return s, err
 	}
 	// a conversation keeps the tier it started on, while that is on offer; a new one takes the brand's
@@ -727,10 +781,16 @@ func (c *Chat) session(ctx context.Context, id string) (string, error) {
 		}
 		tier = plan.Tier
 	}
-	if s, err = tiered.CreateSessionOn(ctx, tier); err != nil {
+	if personal, ok := c.agent.(agent.Personal); ok && vault != "" {
+		s, err = personal.CreateSessionWith(ctx, tier, vault)
+	} else {
+		user = ""
+		s, err = tiered.CreateSessionOn(ctx, tier)
+	}
+	if err != nil {
 		return "", agentErr("The agent could not start a session: %v", err)
 	}
-	_, err = c.db.ExecContext(ctx, `UPDATE conversations SET session_id = ?, tier = ? WHERE id = ?`, s, tier, id)
+	_, err = c.db.ExecContext(ctx, `UPDATE conversations SET session_id = ?, tier = ?, session_user = ? WHERE id = ?`, s, tier, user, id)
 	return s, err
 }
 

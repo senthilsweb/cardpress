@@ -26,7 +26,7 @@ ANTHROPIC_API_KEY=...
 ANTHROPIC_WORKSPACE_ID=...                        # only for a key that covers several workspaces
 ```
 
-Optional: `CARDPRESS_AGENT_BUDGET_CENTS` (spend cap per conversation, default `200` = $2, `0` = none), `CARDPRESS_AGENT_MONTH_CENTS` (spend cap for every brand together in a calendar month, default none) and `CARDPRESS_AGENT_TIMEOUT` (longest wait for one reply, default `12m`).
+Optional: `CARDPRESS_AGENT_BUDGET_CENTS` (spend cap per conversation, default `200` = $2, `0` = none), `CARDPRESS_AGENT_MONTH_CENTS` (spend cap for every brand together in a calendar month, default none), `CARDPRESS_AGENT_USER_MONTH_CENTS` (spend cap for each person, default `1000` = $10, `0` = none) and `CARDPRESS_AGENT_TIMEOUT` (longest wait for one reply, default `12m`).
 
 The server speaks manifest version 9 (scored grading and files, below) and still accepts versions 5 to 8, so the server can be deployed before the agents. It refuses to start if the manifest's version is neither, if the manifest allows more than the server accepts, or if the manifest's MCP address is not `CARDPRESS_PUBLIC_URL` + `/mcp`, because the agents would then be writing to a different server.
 
@@ -94,7 +94,12 @@ by the save: the writer reports them and the coordinator puts them there.
 
 ## Who can use it
 
-With accounts on, **only the admin** can send messages, and only in **brands the admin owns**. The vault holds one key, which acts as that one account, so store a key of the admin who will chat. Per-person keys are not built yet.
+Admins, editors and writers can send messages, each in **brands they own**. The agents act as whoever is chatting:
+
+- On a person's first message CardPress makes an [API key](accounts.md) for them with the Editor scope, makes a vault at the agent service, and stores the key there for the studio's MCP address. Sessions started for that person use that vault. The key is not listed among their own keys; a disabled account's key stops working. The security log records it.
+- The key reaches only that person's brands, an admin's too, and can do no more than the person may: a writer's assistant cannot approve or publish.
+- The manifest's vault is used only to continue conversations that were started with it, which are the admin's.
+- **Everyone spends the same Anthropic account**, so each person has a monthly limit, **$10** unless changed (`CARDPRESS_AGENT_USER_MONTH_CENTS`, or **AI Assistant → Overview → Each person**). It covers their brands that have no budget of their own, counted together; a brand with a budget is held to that instead. The server's monthly amount, when set, applies on top. Admins have the same limit.
 
 ## What happens in a conversation
 

@@ -23,6 +23,7 @@ const (
 	EventEveryoneOut   = "everyone_signed_out"
 	// a brand's assistant settings: the subject is the brand
 	EventAssistant      = "assistant_changed"
+	EventAssistantKey   = "assistant_key"
 	EventAssistantReset = "assistant_reset"
 	// a monthly amount passed its alert, or was used up: the subject is the brand, or the server
 	EventBudgetAlert = "budget_alert"

@@ -1,6 +1,6 @@
 # Scored grading, files the agents can read, and the whole card
 
-**Status:** asked for by the owner on 2026-11-28 after testing v0.8.0; built, not released.
+**Status:** asked for by the owner on 2026-11-28 after testing v0.8.0; built; released in v0.9.0 and the agents applied on 2026-11-28; the real checks are open.
 
 ## Found in the live sessions
 | Seen | Cause |

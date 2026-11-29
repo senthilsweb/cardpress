@@ -95,6 +95,8 @@ A job is a snapshot: its `body`, `hashtags`, `alt_text` and `image` are copied w
 | `budget_alerts` | 0030 | `scope` (a brand, or `*` for the server), `month`, `level` (`alert` or `used`) (PK together), `at` |
 | `writing_requests` | 0035 | `draft_id` (PK), `conversation_id`, `kind` (`post`, `article`, `greeting`), `data` (the request as its schema says, with the person's message), `created_at`. Deleted with the draft, the conversation or the brand |
 | `draft_checks` | 0036 | `id` (PK), `draft_id`, `conversation_id`, `profile_id`, `kind`, `score` (percent; NULL without a scorecard), `pass_mark`, `passed`, `round`, `note`, `items` (the scorecard as JSON), `created_at`. Kept when the draft is deleted (with the title it had); deleted with the brand |
+| `assistant_vaults` | 0038 | `user_id` (PK), `vault_id`, `key_id`, `created_at`: the vault the assistant uses to act as a person. `api_keys.managed` marks that key; `conversations.session_user` says whose vault a session uses |
+| `person_spend` | 0039 | `user_id`, `month` (PK together), `cents`: cost in brands without a budget, counted against the person's monthly limit |
 | `brand_guides` | 0032 | `profile_id`, `kind` (`post`, `article`, `greeting`), `version` (PK together), `body` (empty: our house style), `created_by`, `created_at` |
 | `assistant_models` | 0034 | `id`, `name`: the models and what people read. Master data; no screen changes it |
 | `assistant_tiers` | 0034 | `id`, `name`, `about`, `position`: what each tier is called |
@@ -149,6 +151,8 @@ A job is a snapshot: its `body`, `hashtags`, `alt_text` and `image` are copied w
 | 0035 | `writing_requests` |
 | 0036 | `draft_checks`; the tier rows without Best, Strong on one model |
 | 0037 | `chat_usage`: `profile_id`, `title`, `tier` (a deleted conversation's cost stays counted); `deleted_posts` (a post that went out and was deleted is still counted as published) |
+| 0038 | `assistant_vaults`, `api_keys.managed`, `conversations.session_user` |
+| 0039 | `person_spend` |
 
 ## A post's own file
 

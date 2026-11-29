@@ -48,7 +48,7 @@ func (a *Accounts) CreateKey(ctx context.Context, userID, name, scope string) (A
 		return APIKey{}, "", err
 	}
 	var n int
-	if err := a.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM api_keys WHERE user_id = ? AND revoked_at = ''`, userID).Scan(&n); err != nil {
+	if err := a.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM api_keys WHERE user_id = ? AND revoked_at = '' AND managed = 0`, userID).Scan(&n); err != nil {
 		return APIKey{}, "", err
 	}
 	if n >= maxKeysPerUser {
@@ -67,9 +67,25 @@ func (a *Accounts) CreateKey(ctx context.Context, userID, name, scope string) (A
 	return k, secret, nil
 }
 
+// AssistantKey makes a key for the assistant to act as a person with. It is not listed among the person's keys.
+func (a *Accounts) AssistantKey(ctx context.Context, userID string) (id, secret string, err error) {
+	k, secret, err := a.CreateKey(ctx, userID, "CardPress assistant", "editor")
+	if err != nil {
+		return "", "", err
+	}
+	_, err = a.db.ExecContext(ctx, `UPDATE api_keys SET managed = 1 WHERE id = ?`, k.ID)
+	return k.ID, secret, err
+}
+
+// EndKey ends any key by its id, one made for the assistant included.
+func (a *Accounts) EndKey(ctx context.Context, keyID string) error {
+	_, err := a.db.ExecContext(ctx, `UPDATE api_keys SET revoked_at = ? WHERE id = ? AND revoked_at = ''`, a.stamp(), keyID)
+	return err
+}
+
 // Keys lists a person's active keys, newest first.
 func (a *Accounts) Keys(ctx context.Context, userID string) ([]APIKey, error) {
-	rows, err := a.db.QueryContext(ctx, `SELECT id, name, prefix, scope, created_at, last_used_at FROM api_keys WHERE user_id = ? AND revoked_at = '' ORDER BY created_at DESC, id`, userID)
+	rows, err := a.db.QueryContext(ctx, `SELECT id, name, prefix, scope, created_at, last_used_at FROM api_keys WHERE user_id = ? AND revoked_at = '' AND managed = 0 ORDER BY created_at DESC, id`, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -87,7 +103,7 @@ func (a *Accounts) Keys(ctx context.Context, userID string) ([]APIKey, error) {
 
 // RevokeKey ends a key. A person can only revoke their own; one that is not theirs looks like one that does not exist.
 func (a *Accounts) RevokeKey(ctx context.Context, userID, keyID string) error {
-	res, err := a.db.ExecContext(ctx, `UPDATE api_keys SET revoked_at = ? WHERE id = ? AND user_id = ? AND revoked_at = ''`, a.stamp(), keyID, userID)
+	res, err := a.db.ExecContext(ctx, `UPDATE api_keys SET revoked_at = ? WHERE id = ? AND user_id = ? AND revoked_at = '' AND managed = 0`, a.stamp(), keyID, userID)
 	if err != nil {
 		return err
 	}

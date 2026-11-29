@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"strings"
 	"time"
 )
 
@@ -15,6 +16,7 @@ const (
 	// the keys a person may write.
 	prefAssistant = "assistant"
 	serverScope   = "*"
+	personScope   = "person:" // and the person's id: where their notices are remembered
 	// maxServerMonthCents is the most the server's monthly amount may be.
 	maxServerMonthCents = 10000000
 
@@ -89,6 +91,8 @@ func brandBudget(ctx context.Context, db *sql.DB, profileID string, now time.Tim
 type AssistantSettings struct {
 	// MonthCents is what every brand together may spend in a calendar month at list price; 0 is no amount.
 	MonthCents int `json:"monthCents"`
+	// PersonCents is what each person may spend in a month in brands that have no amount of their own; 0 is no amount.
+	PersonCents int `json:"personCents"`
 }
 
 // AssistantView is the server's settings with where its amount stands.
@@ -105,12 +109,41 @@ func (s AssistantSettings) check() error {
 	if s.MonthCents < 0 || s.MonthCents > maxServerMonthCents {
 		return invalid("the monthly amount must be from 0 to %d", maxServerMonthCents/100)
 	}
+	if s.PersonCents < 0 || s.PersonCents > maxMonthCents {
+		return invalid("each person's monthly amount must be from 0 to %d", maxMonthCents/100)
+	}
 	return nil
+}
+
+func (c *Chat) startingAssistant() AssistantSettings {
+	return AssistantSettings{MonthCents: c.MonthCents, PersonCents: c.PersonCents}
+}
+
+// personBudget is where a person's own monthly amount stands.
+func (c *Chat) personBudget(ctx context.Context, userID string) (BudgetStatus, error) {
+	s, _, err := c.serverAssistant(ctx)
+	b := BudgetStatus{Month: monthOf(c.now()), MonthCents: s.PersonCents, AlertPercent: defaultAlert}
+	if err != nil {
+		return b, err
+	}
+	if err := c.db.QueryRowContext(ctx, `SELECT COALESCE(SUM(cents), 0) FROM person_spend WHERE user_id = ? AND month = ?`, userID, b.Month).Scan(&b.SpentCents); err != nil {
+		return b, err
+	}
+	b.Level = level(b.SpentCents, b.MonthCents, b.AlertPercent)
+	return b, nil
+}
+
+// person is the signed-in person asking, or "" for none.
+func person(ctx context.Context) string {
+	if p, ok := PrincipalFrom(ctx); ok && p.User != nil {
+		return p.User.ID
+	}
+	return ""
 }
 
 // serverAssistant is what applies: the saved settings, or the ones the server was started with.
 func (c *Chat) serverAssistant(ctx context.Context) (AssistantSettings, bool, error) {
-	out := AssistantSettings{MonthCents: c.MonthCents}
+	out := c.startingAssistant()
 	var raw string
 	err := c.db.QueryRowContext(ctx, `SELECT value FROM preferences WHERE key = ?`, prefAssistant).Scan(&raw)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -143,7 +176,7 @@ func (c *Chat) serverBudget(ctx context.Context) (BudgetStatus, error) {
 // Assistant returns the server's settings, for an administrator.
 func (c *Chat) Assistant(ctx context.Context) (AssistantView, error) {
 	s, saved, err := c.serverAssistant(ctx)
-	v := AssistantView{Settings: s, Defaults: AssistantSettings{MonthCents: c.MonthCents}, Saved: saved}
+	v := AssistantView{Settings: s, Defaults: c.startingAssistant(), Saved: saved}
 	if err != nil {
 		return v, err
 	}
@@ -171,6 +204,11 @@ func (c *Chat) SetAssistant(ctx context.Context, s AssistantSettings) (Assistant
 	if s.MonthCents > 0 {
 		detail = money(s.MonthCents) + " a month"
 	}
+	if s.PersonCents > 0 {
+		detail += ", " + money(s.PersonCents) + " for each person"
+	} else {
+		detail += ", no amount for each person"
+	}
 	recordEvent(ctx, c.db, c.stamp(), EventAssistant, "The server", detail)
 	return c.Assistant(ctx)
 }
@@ -186,8 +224,9 @@ func (c *Chat) ResetAssistant(ctx context.Context) (AssistantView, error) {
 
 func money(cents int) string { return fmt.Sprintf("%d.%02d", cents/100, cents%100) }
 
-// allowance is what a reply for this brand may still cost: the less of what is left of the brand's amount and of the
-// server's. Nil when neither has an amount. With nothing left it is ErrBudget, saying whose amount it was.
+// allowance is what a reply for this brand may still cost: the less of what is left of the brand's amount, or where it
+// has none the person's own, and of the server's. Nil when none has an amount. With nothing left it is ErrBudget,
+// saying whose amount it was.
 func (c *Chat) allowance(ctx context.Context, profileID string) (*int, error) {
 	brand, err := brandBudget(ctx, c.db, profileID, c.now())
 	if err != nil {
@@ -204,6 +243,18 @@ func (c *Chat) allowance(ctx context.Context, profileID string) (*int, error) {
 		}
 		n := brand.left()
 		left = &n
+	} else if who := person(ctx); who != "" {
+		own, err := c.personBudget(ctx, who)
+		if err != nil {
+			return nil, err
+		}
+		if own.MonthCents > 0 {
+			if own.left() <= 0 {
+				return nil, fmt.Errorf("%w: %s", ErrBudget, personUsedUp)
+			}
+			n := own.left()
+			left = &n
+		}
 	}
 	if server.MonthCents > 0 {
 		if server.left() <= 0 {
@@ -219,12 +270,19 @@ func (c *Chat) allowance(ctx context.Context, profileID string) (*int, error) {
 const (
 	brandUsedUp  = "This brand's assistant budget for the month is used up."
 	serverUsedUp = "The assistant's budget for the month is used up."
+	personUsedUp = "Your assistant budget for the month is used up."
 )
 
 // usedUp says whose amount stopped a reply that ran out of allowance.
 func (c *Chat) usedUp(ctx context.Context, profileID string) string {
-	if b, err := brandBudget(ctx, c.db, profileID, c.now()); err == nil && b.MonthCents > 0 && b.Level == BudgetUsed {
+	b, err := brandBudget(ctx, c.db, profileID, c.now())
+	if err == nil && b.MonthCents > 0 && b.Level == BudgetUsed {
 		return brandUsedUp
+	}
+	if who := person(ctx); who != "" && err == nil && b.MonthCents == 0 {
+		if own, perr := c.personBudget(ctx, who); perr == nil && own.Level == BudgetUsed {
+			return personUsedUp
+		}
 	}
 	if b, err := c.serverBudget(ctx); err == nil && b.Level == BudgetUsed {
 		return serverUsedUp
@@ -253,7 +311,15 @@ func (c *Chat) noticeBudget(ctx context.Context, profileID string) []string {
 			event, line = EventBudgetUsed, fmt.Sprintf("%s has used up its assistant budget for the month.", who)
 		}
 		name := who
-		if scope != serverScope {
+		if strings.HasPrefix(scope, personScope) {
+			line = fmt.Sprintf("You have used %d%% of your assistant budget for the month.", b.SpentCents*100/b.MonthCents)
+			if b.Level == BudgetUsed {
+				line = "You have used up your assistant budget for the month."
+			}
+			if p, ok := PrincipalFrom(ctx); ok && p.User != nil {
+				name = p.User.Email
+			}
+		} else if scope != serverScope {
 			if n, err := c.brandLabel(ctx, scope); err == nil {
 				name = n
 			}
@@ -263,6 +329,11 @@ func (c *Chat) noticeBudget(ctx context.Context, profileID string) []string {
 	}
 	if b, err := brandBudget(ctx, c.db, profileID, c.now()); err == nil {
 		note(profileID, "This brand", b)
+		if who := person(ctx); who != "" && b.MonthCents == 0 {
+			if own, perr := c.personBudget(ctx, who); perr == nil {
+				note(personScope+who, "You", own)
+			}
+		}
 	}
 	if b, err := c.serverBudget(ctx); err == nil {
 		note(serverScope, "The server", b)

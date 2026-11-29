@@ -2,7 +2,9 @@
 
 > Open-source, self-hosted agentic AI for social media authoring and management: design branded cards, draft posts with an assistant, preview them, then publish or schedule. One Go binary with the web app embedded.
 
-![CardPress: ask for a greeting in the chat, design the card, preview it, then the library, calendar and themes](docs/media/cardpress-demo.gif)
+![CardPress: ask for a greeting in the chat, read its scorecard, pick a headline, then the library, the dashboard and the assistant's settings](docs/media/cardpress-demo.gif)
+
+[Watch in full quality](docs/media/cardpress-demo.mp4)
 
 **Docs: [senthilsweb.com/cardpress](https://www.senthilsweb.com/cardpress/)**
 
