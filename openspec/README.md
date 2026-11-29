@@ -7,7 +7,9 @@ began (`v0.2.0`). Each change's `tasks.md` is the record; this page repeats what
 Proposed on 2026-11-28; the first two are released in `v0.6.1` and the agents are applied:
 [`2027-01-06-brand-assistant-settings`](changes/2027-01-06-brand-assistant-settings/proposal.md) (tier, checks,
 writing guides and a budget per brand) and [`2027-01-07-sign-in-cache`](changes/2027-01-07-sign-in-cache/proposal.md).
-[`2027-01-08-plans-and-payments`](changes/2027-01-08-plans-and-payments/proposal.md) is a sketch for discussion.
+[`2027-01-08-plans-and-payments`](changes/2027-01-08-plans-and-payments/proposal.md) (Free and Premium, credit, billing
+screens) and [`2027-01-12-media-ownership`](changes/2027-01-12-media-ownership/proposal.md) (a shared library) are
+proposals for discussion.
 [`2027-01-09-settings-layout`](changes/2027-01-09-settings-layout/proposal.md) (one layout for every settings page) is
 released in `v0.7.0`.
 [`2027-01-10-writing-contracts`](changes/2027-01-10-writing-contracts/proposal.md) (request and reply schemas for the
