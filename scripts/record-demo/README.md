@@ -3,7 +3,7 @@
 Drives a throwaway CardPress in Chrome and writes pictures of it: a new database, one test account, example brands (TemplrPress and others) and a **scripted stand-in** for the assistant. Nobody's real work is read, no AI is used and nothing costs anything.
 
 ```bash
-make build                       # from the repository root: the web app and bin/cardpress
+make build VERSION=v0.9.0        # from the repository root: the web app and bin/cardpress, named as the release the pictures show
 cd scripts/record-demo && npm install
 
 ./run.sh                         # out/demo.mp4 (1920 px, the original) and out/demo.gif made from it (1000 px, about 4 MB)

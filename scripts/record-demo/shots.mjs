@@ -6,7 +6,7 @@ import { BASE, setup } from "./setup.mjs";
 
 const OUT = path.resolve(import.meta.dirname, "../../web/guide/img");
 const W = 1456, H = 839;
-const { ctx, api, card, paragraphs, close } = await setup({ width: W, height: H, scale: 1 });
+const { ctx, api, card, paragraphs, close } = await setup({ width: W, height: H, scale: 1, tiers: true });
 try {
   const page = await ctx.newPage();
   const quiet = async () => {

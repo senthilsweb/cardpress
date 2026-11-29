@@ -16,7 +16,7 @@ const PICTURE = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAHEl
 
 const frames = [];
 // frames are captured at 2x and scaled down, so text and card edges stay sharp
-const demo = await setup({ width: W, height: H, addInitScript: () => {
+const demo = await setup({ width: W, height: H, tiers: true, addInitScript: () => {
   // seeded random numbers: ids and anything else that draws on Math.random come out the same each run
   let a = 20261123;
   Math.random = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
