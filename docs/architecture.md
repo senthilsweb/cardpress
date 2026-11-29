@@ -28,7 +28,7 @@ flowchart LR
 
 ## Data
 
-Profiles (brands), designs, preferences, drafts and their versions, credentials, publish jobs and attempts, conversations, accounts (users, roles, sessions, API keys) and the MCP audit log are in one database. Drafts, designs, jobs, conversations and credentials are keyed by brand; a brand belongs to the person who made it. The schema is built by numbered migrations at start (`0001` to `0015`); see [Data model](data-model.md). Credentials are encrypted with a key from `CARDPRESS_SECRET_KEY` or a key file; the API only ever returns the last four characters of a secret.
+Profiles (brands), designs, preferences, drafts and their versions, credentials, publish jobs and attempts, conversations, accounts (users, roles, sessions, API keys) and the MCP audit log are in one database. Drafts, designs, jobs, conversations and credentials are keyed by brand; a brand belongs to the person who made it. The schema is built by numbered migrations at start (`0001` to `0039`); see [Data model](data-model.md). Credentials are encrypted with a key from `CARDPRESS_SECRET_KEY` or a key file; the API only ever returns the last four characters of a secret.
 
 ## The assistant
 
@@ -36,17 +36,19 @@ Profiles (brands), designs, preferences, drafts and their versions, credentials,
 sequenceDiagram
   participant U as You
   participant C as Chat service
-  participant A as agent.Client
-  U->>C: URL or pasted text
-  C->>C: fetch and extract (SSRF guard)
-  C->>A: messages + source (as data)
-  A-->>C: reply (streamed) + proposal
-  C-->>U: reply and a proposal card
-  U->>C: approve, edit or reject
-  Note over U,C: approving copies the proposal into a draft. Nothing is published
+  participant A as Managed agents
+  participant M as MCP server
+  U->>C: message, links, files, Post / Article / Greeting
+  C->>C: fetch and extract (SSRF guard), create the drafts
+  C->>A: message + sources (as data)
+  A->>M: read and save drafts, change card words, offer options
+  A->>M: report_reply (the short answer)
+  C-->>U: progress, the answer, what changed, the score
+  U->>C: save as version, or undo
+  Note over U,C: the agents can write drafts. Nothing is published
 ```
 
-With the managed agent, one session lives per conversation, and the agent returns its proposal by calling a `propose_content` tool that is validated like any other. See [Claude Managed Agent](cma-agent.md).
+With the managed agent, one session lives per conversation. The agents act as the person who is chatting, through that person's key, and save with the [MCP](mcp.md) tools; each kind of writing is held to its schema. An outside agent can instead leave a proposal with `propose_content`, which you approve, edit or reject. See [Claude Managed Agent](cma-agent.md).
 
 ## Publishing
 
@@ -73,9 +75,9 @@ The scheduler is not a library: it is a loop in the Go server that wakes every 2
 - Loopback by default. A non-loopback address needs `CARDPRESS_API_TOKEN` (or an explicit opt-out).
 - Without a token, only `localhost` host names are accepted and cross-site browser requests that change data are refused.
 - Every address the server fetches is checked after DNS resolution and on each redirect.
-- The MCP server gets narrow tools, no publishing and no credentials, and every call is recorded with redacted arguments. Over HTTP it needs an API key (which stays inside its person's brands) or the machine token.
+- The MCP server gets narrow tools (it can write drafts, but not publish or read credentials), and every call is recorded with redacted arguments. Over HTTP it needs an API key (which stays inside its person's brands) or the machine token.
 - Public pages are rendered by the server from approved items only, with a content security policy and no scripts.
-- The managed agent has no built-in tools and no network.
+- The agents reach your work only through those MCP tools, and read the files you attach in their session. Their other tools are set in the agent repository.
 
 ## Decisions
 

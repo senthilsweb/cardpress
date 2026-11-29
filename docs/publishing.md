@@ -4,8 +4,8 @@ Posts go to LinkedIn from the **Full preview** (the eye, or **Publish**, at the 
 
 ## Publish or schedule
 
-1. Write the post and open **Full preview**. Below the preview, **Publish now…** and **Schedule…** appear once LinkedIn is set up (an access token and an author URN in [Social accounts](social-settings.md)). Without them the bar offers **Set up LinkedIn**.
-2. **Publish now…** asks a second time ("Post this to LinkedIn now?", naming the author). Only **Yes, publish now** sends.
+1. Write the post and open **Full preview**. Below the preview, **Publish now…** and **Schedule…** appear once LinkedIn is set up (an access token and an author URN in [Social accounts](social-settings.md)). Without them the bar offers **Connect LinkedIn**. The account used is the one of the draft's brand.
+2. **Publish now…** asks a second time ("Post as *brand* now?", naming the author). Only **Yes, publish now** sends.
 3. **Schedule…** takes a date, a time and a time zone, and spells out the result ("Posts Dec 1, 2026, 9:30 AM EST (in 2 days)"). It must be at least a minute ahead and within a year.
 
 What is sent is a **snapshot** taken at that moment: the text, the hashtags, the alt text, and the card rendered as a PNG at the LinkedIn size. Editing the draft or the card afterwards does not change a scheduled post. (To change it, cancel the job and schedule again.)
@@ -104,7 +104,7 @@ A post is only sent from an **approved** draft. The bottom of Details shows a dr
 
 - **Any change** to an approved draft (its text, hashtags, alt text, title or card) puts it back to Draft, so what you approved is always what goes out. Saving the same content again changes nothing.
 - While a post is **waiting** to be sent from a draft, the draft cannot be edited. Cancel the post in the queue first.
-- A **posted** draft shows **Edit again**, which makes a new version you can approve and post again.
+- A **posted** draft is locked. Choose **Back to draft** to change it, then approve and post again.
 - The server enforces this, not only the screen: creating a job from a draft that is not approved is refused.
 - Who may approve and publish depends on the person's role: an editor approves and publishes their own work, a writer only writes, and an admin approves and publishes anyone's. See [Accounts and roles](accounts.md).
 

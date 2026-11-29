@@ -10,18 +10,19 @@ Using CardPress rather than running it? See the **User guide** inside the app, a
 
 ## What it does
 
-- **Design cards** in your own brand: one profile (name, handle, logo, fonts), 28 colour sets, 6 layouts, 12 backgrounds drawn in code, and 10 sizes for LinkedIn, X, Instagram and Facebook. See [Workspace](workspace.md), [Palettes](palettes.md), [Fonts](fonts.md) and [Adding backgrounds](adding-backgrounds.md).
+- **Design cards** in your own brand: keep several brands, each with its own name, logo, fonts and media library, with 33 colour sets, 7 layouts, 25 backgrounds drawn in code, and 10 sizes for LinkedIn, X, Instagram and Facebook. See [Workspace](workspace.md), [Palettes](palettes.md), [Fonts](fonts.md) and [Adding backgrounds](adding-backgrounds.md).
 - **Write posts and articles** in a rich-text editor, with hashtags, alt text and a preview of the LinkedIn feed. See [Post authoring](post-authoring.md).
-- **Draft with an assistant**: give it a web address or some text and it proposes a post or article. You approve, edit or reject each proposal. It prepares content only. See [Chat](chat.md) and [Claude Managed Agent](cma-agent.md).
+- **Draft with an assistant**: say what to write, or give it a web address or a file, and it writes a post, article or greeting into a draft. You pick from its options, then save or undo. A brand can have its own writing guide and monthly budget, and first drafts are scored. It cannot publish. See [Chat](chat.md) and [Claude Managed Agent](cma-agent.md).
 - **Attach your own files**: your own image, several images, a PDF or a video from a public address in place of the card, with feed previews that follow what each network accepts. See [Publishing](publishing.md#your-own-images-or-pdf-in-place-of-the-card).
 - **Publish or schedule to LinkedIn** from the full preview, with a queue and no automatic retries, and see it all on a month, week or day [Calendar](calendar.md). See [Publishing](publishing.md) and [Social accounts](social-settings.md).
 - **Work as a team, or just you**: accounts with three roles (admin, editor, writer), a separate workspace for each person, an approval step before anything goes out, and a history of every item. See [Accounts and roles](accounts.md) and [Library](library.md).
 - **Share articles and posts** as fast, server-rendered pages that social networks can preview. See [Public pages](public-pages.md).
-- **Connect an outside agent** over MCP with an API key of your own. It can read your drafts and propose content, never publish. See [MCP](mcp.md).
+- **Connect an outside agent** over MCP with an API key of your own. It can read and write your drafts and propose content, never publish. See [MCP](mcp.md).
+- **See where things stand**: a [dashboard](workspace.md#dashboard) for each brand with its items, draft scores and assistant cost, and a [media library](workspace.md#media) for its pictures, documents and video links.
 
 ## Principles
 
-- **A person publishes.** The assistant and any MCP client end at a proposal. Nothing is posted without your click, and a failed post is never retried on its own.
+- **A person publishes.** The assistant and any MCP client can write drafts, never publish. Nothing is posted without your click, and a failed post is never retried on its own.
 - **Your data stays with you.** A SQLite file (or Turso) on your server holds everything. Social credentials are encrypted. Nothing is kept in the browser.
 - **Safe by default.** It listens on loopback, refuses to expose the API without a token, and fetches web pages with an SSRF guard.
 - **Honest about AI.** The assistant is opt-in, the screen names it, and without one the app says so.

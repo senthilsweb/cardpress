@@ -29,6 +29,8 @@ published, the build tags the commit and writes a GitHub release listing the cha
 | `release:minor` (something new) | 0.3.0 |
 | `release:major` (something that breaks) | 1.0.0 |
 
+A change that touches only `docs/`, `openspec/`, `mkdocs.yml`, `README.md` and `scripts/*/README.md` skips the tests in CI (the test job still reports success). The image is still built, and the merge still gets a version.
+
 Set the label **before** merging. A merge made while an earlier release is still building waits for it; if a third
 arrives, the waiting one is skipped and its changes are in the next version. Pushing a tag by hand still builds an image
 for that tag.
@@ -84,7 +86,7 @@ printf 'FROM ghcr.io/senthilsweb/cardpress@%s\nUSER 0:0\n' "$DIGEST" > "$OUT/Doc
 
 ```bash
 fly machine list -a $APP        # one machine, started, with the volume id in VOLUME
-curl -s https://$APP.fly.dev/healthz          # ok main
+curl -s https://$APP.fly.dev/healthz          # ok vX.Y.Z, the version deployed
 curl -s https://$APP.fly.dev/api/v1/info      # "needsSetup": false, and the agent "ready"
 fly logs -a $APP --no-tail | tail -20
 ```

@@ -23,7 +23,7 @@
 - [x] Docs: accounts and roles, configuration, data model, deployment
 - [x] Who wrote and approved an item, shown in the library
 - [x] Phone-width check of the new screens (emulated at 390 px in Chrome, 2026-11-27)
-- [ ] Re-record the demo
+- [x] Re-record the demo (re-recorded in `ccea8d3` and `374c1f8`)
 
 ## Bolt 5: API keys
 - [x] Migration 0013: `api_keys` (hash only, prefix, scope, last used, revoked)

@@ -1,14 +1,14 @@
 # Post authoring
 
-**Details**, in the left column, is where you write the text that goes with a card. Everything is saved on the server as a *draft*; you can keep several and switch between them from the Draft menu.
+**Details**, in the left column, is where you write the text that goes with a card. Everything is saved on the server as a *draft*; you can keep several and switch between them with the item picker above the canvas.
 
 ## Post or article
 
 | | Post | Article |
 |---|---|---|
-| Editor | Paragraphs, bulleted and numbered lists, bold, italic | Adds headings, quotes and links |
+| Editor | Paragraphs, bulleted and numbered lists, bold, italic | Adds headings, quotes, links, code, pictures, tables and dividers |
 | Extras | Hashtags, image alt text, Unicode styles option | none |
-| Leaves the app by | Publish or schedule to LinkedIn ([Publishing](publishing.md)), or **Copy text** | **Copy formatted** (HTML and plain text) |
+| Leaves the app by | Publish or schedule to LinkedIn ([Publishing](publishing.md)), or **Copy text** | **Copy formatted** (HTML and plain text), **For LinkedIn**, or Markdown or HTML export |
 
 LinkedIn's API cannot publish native long-form articles, so an article is written here and pasted into LinkedIn's article editor or a blog. Switching an article to a post simplifies it: headings, quotes and code become paragraphs and links keep only their text. Nothing else is lost.
 
@@ -41,9 +41,9 @@ Publishing and scheduling are reached only from this preview, so what you confir
 
 ## Where it is stored
 
-Drafts are rows in the `drafts` table (`internal/store/migrations/0002_drafts.sql`) and are served at `/api/v1/drafts`. The document is TipTap/ProseMirror JSON. The card design is not part of a draft: it is the profile's working design, shown on the canvas.
+Drafts are rows in the `drafts` table (`internal/store/migrations/0002_drafts.sql`) and are served at `/api/v1/drafts`. The document is TipTap/ProseMirror JSON. Each draft also keeps its own card design (`drafts.design`); the brand's design is the starting point for new ones.
 
-The caption field from the earlier version is copied into the first draft the first time the studio loads, and is not used afterwards.
+For data from an earlier version: when a brand has no draft, a caption saved on its card becomes the first draft's text.
 
 ## Code map
 

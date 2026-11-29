@@ -56,7 +56,7 @@ The session is a random token in an `HttpOnly`, `SameSite=Lax` cookie (`__Host-`
 
 ## From the app
 
-**Settings** (in the navigation on the left) has **Account** (your names, phone and date of birth, and **Password**), **API keys**, and for admins **Users** (add a person, change a role, disable or enable, set a password), **Security** and **Assistant**. Your name at the bottom of the navigation opens **Sign out**. A writer does not see Approve, Publish, Schedule, Social accounts or the page controls; the server refuses them as well.
+**Settings** (in the navigation on the left) has **Account** (your names, phone and date of birth, and **Password**), **API keys**, **Writing guides**, and for admins **Users** (add a person, change a role, disable or enable, set a password), **Security**, and the assistant's **Overview** and **Brand assistant**. Your name at the bottom of the navigation opens **Sign out**. A writer does not see Approve, Publish, Schedule, Social accounts or the page controls; the server refuses them as well.
 
 ## Security
 

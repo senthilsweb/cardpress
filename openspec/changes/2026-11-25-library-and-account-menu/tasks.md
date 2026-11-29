@@ -15,4 +15,4 @@
 
 ## Bolt 3: finish
 - [x] Docs: `docs/library.md`, workspace and publishing pages, screenshots
-- [ ] Re-record the demo with the account menu (deferred: not part of this change)
+- [ ] Re-record the demo with the account menu (deferred: not part of this change); re-recorded in `ccea8d3`, but the account menu is not opened in the film

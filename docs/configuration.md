@@ -93,5 +93,6 @@ See [Claude Managed Agent](cma-agent.md).
 |---|---|
 | `cardpress` | Run the server |
 | `cardpress mcp` | Serve MCP over stdio for an agent on this machine; see [MCP](mcp.md) |
+| `cardpress user reset-password <email>` | Set a new random password for a person and sign them out everywhere; see [Accounts and roles](accounts.md) |
 | `cardpress healthcheck` | Exit 0 if the local server is up (used by the container health check) |
 | `cardpress -version` | Print the version |

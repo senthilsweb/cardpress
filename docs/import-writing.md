@@ -5,7 +5,7 @@
 ```sh
 cd scripts/import-register
 npm install
-node import.mjs --register ~/path/to/folder --server http://127.0.0.1:8080
+node import.mjs --register ~/path/to/folder --server http://127.0.0.1:8080 --token cpk_...
 ```
 
 | Option | Default | Meaning |
@@ -16,7 +16,7 @@ node import.mjs --register ~/path/to/folder --server http://127.0.0.1:8080
 | `--posts`, `--articles` | 10, 6 | How many of each, spread evenly across what is found |
 | `--approve-every` | 3 | Approve every Nth item (0 for none) |
 | `--dry-run` | | List what would be added |
-| `--token` | `CARDPRESS_API_TOKEN` | If the server needs one |
+| `--token` | `CARDPRESS_API_TOKEN` | An [API key](mcp.md#api-keys) or the server token. Needed: the server accepts no call without one |
 
 ## What it reads
 
@@ -31,7 +31,7 @@ Nothing else in the folder is opened, and an image path that leaves the article'
 
 Every item is a **draft** with its own **card design** taken from the editor's catalogue. Layout, background and colour set differ from item to item (posts rotate through hero, centred, split and quote; articles use the cover layout), so the library shows variety. About one in three is approved. Nothing is scheduled or sent.
 
-It refuses to run against a server that has LinkedIn credentials for the brand, so a test set can never be published by accident. Use an empty database (`-db file:/tmp/test.db`). Running it again skips items whose title is already there.
+It refuses to run against a server that has LinkedIn credentials for the brand, so a test set can never be published by accident. Use a database kept for tests (`-db file:/tmp/test.db`), and create its first account before running it. Running it again skips items whose title is already there.
 
 ## Tests
 

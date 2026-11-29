@@ -19,12 +19,17 @@ All routes are under `/api/v1`. Once an account exists, a request needs a **sign
 | `POST /profiles/{id}/archive`, `POST /profiles/{id}/restore` | Hide a brand and bring it back; archiving keeps everything and says how many posts are still scheduled |
 | `DELETE /profiles/{id}` | Delete an archived brand and everything it owns; refused (`409`) while it has scheduled or unfinished posts |
 | `GET`/`PUT /profiles/{id}/details` | Who the brand is (type, name, address, mobile, email): its owner and administrators only. All empty removes it |
+| `GET /profiles/{id}/assistant`, `PUT`/`DELETE` (admin) | A brand's assistant settings: tier, checks, rounds, monthly budget and alert; save them or go back to the defaults |
+| `GET /profiles/{id}/guides`, `PUT /profiles/{id}/guides/{kind}` | A brand's writing guides (`post`, `article`, `greeting`) |
+| `GET /profiles/{id}/guides/{kind}/versions`, `POST .../versions/{version}/restore` | A guide's saved versions |
 | `GET`/`POST /profiles/{id}/assets` | The brand's media library, a page at a time (`?q=&kind=&tag=&page=&pageSize=12\|24\|48`), and how full it is; add a file (multipart: `name`, `tags`, `file`, `thumb`) or a video (`name`, `tags`, `link`) |
 | `PUT`/`DELETE /profiles/{id}/assets/{asset}` | Rename and tag an entry; delete it |
 | `GET /profiles/{id}/assets/{asset}/file` and `/thumb` | A stored file, sent as a download, and its thumbnail |
 | `GET /dashboard?profileId=` or `?scope=all`, `&days=7\|30\|90\|0&tz=`, or `&from=&to=` (days) | The dashboard's figures: totals (users for an administrator only), items created in the period by status, assistant cost and sessions in it |
+| `GET /checks?profileId=` or `?scope=all` | How first drafts were scored: a summary, and for one brand the newest check of each draft |
 | `POST /import/legacy` | Import data from the older browser-only version |
 | `GET/POST /drafts`, `GET/PUT/DELETE /drafts/{id}` | Drafts. Only a draft can be deleted |
+| `PATCH /drafts/{id}/planning`, `PATCH .../page-fields` | Audience, topic, campaign and review notes (notes need `approve`); an article's summary and page address |
 | `POST /drafts/{id}/approve`, `POST .../unapprove`, `PUT .../plan` | Approve (needs `approve`), take approval back, set an article's planned date |
 | `POST/DELETE /drafts/{id}/page` | Put an approved item's public page online or take it down (needs `publish`); see [Public pages](public-pages.md) |
 | `GET/POST /drafts/{id}/versions`, `GET .../{seq}`, `POST .../{seq}/restore` | An item's history: list, save one with a note, read one, restore one |
@@ -32,7 +37,7 @@ All routes are under `/api/v1`. Once an account exists, a request needs a **sign
 | `GET /calendar` | Posts and planned articles between `from` and `to` (RFC 3339, at most 45 days). See [Calendar](calendar.md) |
 | `GET /calendar/ready` | Approved posts and articles with no date |
 | `GET /profiles/{id}/settings`, `GET/PUT /profiles/{id}/settings/{network}`, `POST .../test` | One brand's social credentials (secrets are write-only). The older `/settings...` routes act on the first brand |
-| `POST/GET /publish/jobs`, `GET/DELETE /publish/jobs/{id}`, `GET .../attempts` | Publish jobs and what LinkedIn answered on each attempt |
+| `POST/GET /publish/jobs`, `GET/DELETE /publish/jobs/{id}`, `GET .../attempts` | Publish jobs and what LinkedIn answered on each attempt; delete a record that is not waiting or being sent |
 | `GET /publish/jobs/{id}/image` | The file of a job: the card, or the post's own image or PDF |
 | `PUT /drafts/{id}/video` | A post's video by its public `https` address, read when the post is sent and not stored |
 | `GET/PUT/DELETE /drafts/{id}/attachment`, `PUT .../attachment/title` | A post's own image or PDF, sent in place of the card, and a document's title |
@@ -44,11 +49,13 @@ All routes are under `/api/v1`. Once an account exists, a request needs a **sign
 | `GET /chat/memories?profileId=`, `DELETE /chat/memories/{key}?profileId=` | The assistant's notes about a brand |
 | `GET /events?profileId=` | A brand's changes as they happen (server-sent events: `draft` with its id and revision) |
 | `POST /chat/conversations/{id}/sources`, `DELETE …/sources/{sid}` | Add a source (`{"url"}`, `{"text"}` or a multipart `file`); take back one not yet sent |
+| `POST /chat/conversations/{id}/replies/{mid}/save`, `POST .../undo` | Save what a reply changed as a version, with any options picked, or undo it |
 | `POST /chat/proposals/{id}/decision` | Approve, edit or reject a proposal |
+| `GET/PUT/DELETE /assistant` | Admin only: the tiers, and the monthly amounts for the server and for each person |
 | `GET /mcp/audit` | The MCP audit trail (admin only) |
 | `GET/PUT /settings...` | The older, first-brand credential routes (admin only) |
 
-The details of each group are in [Publishing](publishing.md), [Social accounts](social-settings.md), [Chat](chat.md) and [MCP](mcp.md).
+The route table in `internal/api/api.go` (`table()`) is the full list. The details of each group are in [Publishing](publishing.md), [Social accounts](social-settings.md), [Chat](chat.md) and [MCP](mcp.md).
 
 ## MCP tools
 
@@ -56,19 +63,27 @@ Served at `/mcp` (HTTP) and by `cardpress mcp` (stdio). See [MCP](mcp.md).
 
 | Tool | Access |
 |---|---|
-| `list_profiles`, `list_drafts`, `get_draft` | Read only |
-| `list_design_presets` | Read only |
-| `list_jobs`, `get_job` | Read only |
+| `list_profiles`, `list_drafts`, `get_draft`, `get_design`, `get_writing_guide` | Read only |
+| `list_design_presets`, `list_jobs`, `get_job`, `list_connections`, `list_memories` | Read only |
 | `fetch_source` | Reads a public web page (with the SSRF guard) |
+| `create_draft`, `update_draft`, `update_card_text`, `set_attachment` | Write a draft: its text, the words on its card, a post's video or card |
+| `save_post`, `save_article`, `save_greeting` | Save a whole piece of writing, held to its reply schema |
+| `save_memory`, `delete_memory` | Notes about a brand |
+| `report_reply`, `offer_choices` | Answer in the studio's chat and offer options |
 | `propose_content` | Adds a proposal that waits for your approval |
 | `get_proposal` | Reads the decision on a proposal |
 
-There is no tool to publish, schedule, change a draft or read credentials.
+There is no tool to publish, schedule, approve, delete a draft, change how a card looks or read credentials.
 
 ## Layouts and backgrounds
 
-- **Layouts**: Hero, Centred, Article cover, Quote, Big number, Headshot.
-- **Backgrounds**: Constellation, Dot grid, Code lines, Rising bars, Geometric, Contours, Gradient mesh, Photo mosaic, Browser frame, Own image, Waves, Plain.
+- **Layouts**: Hero, Centred, Article cover, Quote, Big number, Headshot, Greeting.
+- **Backgrounds, abstract**: Constellation, Dot grid, Code lines, Rising bars, Geometric, Contours, Gradient mesh, Photo mosaic, Browser frame, Own image, Waves, Plain.
+- **Backgrounds, seasonal greetings**:
+  - Thanksgiving: Harvest frame, Maple weave, Maple line art, Falling leaves.
+  - Diwali: Diyas, Rangoli, Marigold garlands.
+  - New Year: Fireworks, Confetti, Midnight clock.
+  - Chinese New Year: Red lanterns, Plum blossom, Lucky clouds.
 
 ## Sizes
 

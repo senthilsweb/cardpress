@@ -19,21 +19,41 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # a change to documentation alone skips the steps below; the job still reports, as the branch rules need it
+      - name: Documentation only?
+        id: scope
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -uo pipefail
+          docs=false
+          if [ "$GITHUB_REF_TYPE" != tag ] && files="$(git diff --no-renames --name-only "$BASE...HEAD")"; then
+            docs="$(printf '%s\n' "$files" | scripts/docs-only.sh)"
+          fi
+          echo "docs=$docs" >> "$GITHUB_OUTPUT"
+          if [ "$docs" = true ]; then echo "Documentation only: tests skipped." >> "$GITHUB_STEP_SUMMARY"; fi
       - uses: actions/setup-node@v4
+        if: steps.scope.outputs.docs != 'true'
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
       - uses: actions/setup-go@v5
+        if: steps.scope.outputs.docs != 'true'
         with:
           go-version-file: go.mod
       # main.go embeds web/dist, so the site must be built before Go compiles
       - name: Build web app and type-check
+        if: steps.scope.outputs.docs != 'true'
         run: cd web && npm ci && npm run check && npm test && npm run build
       - name: Go vet and tests
+        if: steps.scope.outputs.docs != 'true'
         run: go vet ./... && go test -race ./...
       - name: Release script
-        run: scripts/next-version.test.sh
+        if: steps.scope.outputs.docs != 'true'
+        run: scripts/next-version.test.sh && scripts/docs-only.test.sh
 
   # the version this build is: on a merge to main the next one, on a pushed tag that tag, on a pull request its number
   version:

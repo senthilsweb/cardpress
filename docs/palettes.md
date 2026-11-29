@@ -1,10 +1,11 @@
 # Palettes
 
-The profile offers 28 colour sets, defined in `web/src/lib/profiles.ts`:
+Every brand is offered 33 colour sets, defined in `web/src/lib/profiles.ts`:
 
 - **Personal (4):** Paper, Ink, Deep teal, Teal paper.
 - **Cover (8):** Cream emerald, Deep navy cyan violet, Blue pink gloss, Dark neon pink blue, Privacy orange coral, Light blue purple, Charcoal gold teal, Soft slate copper.
 - **Brochure (16):** eight brochure palettes, each in a dark and a light variant. Aubergine (`#4A154B`) is one of them.
+- **Seasonal (5):** Autumn cream, Autumn night, Festival night, Midnight gold, Lunar red. See [below](#seasonal-colours).
 
 Aubergine is not the default. New designs start on Ink.
 
@@ -12,10 +13,10 @@ Aubergine is not the default. New designs start on Ink.
 
 `background` becomes `base`, `primary` becomes `text`, `secondary` becomes `sub`, `accent` stays `accent`. `fade` is `soft` blended into the background.
 
-## Saved profiles
+## Saved brands
 
-Profiles are stored in the database. On load, `withStandardPalettes` appends any standard palette whose id is missing and leaves existing and edited palettes alone. To add a palette for everyone, add it to `standardPalettes`.
+Brands are stored in the database. On load, `withStandardPalettes` appends any standard palette whose id is missing and leaves existing and edited palettes alone. To add a palette for everyone, add it to `standardPalettes`.
 
 ## Seasonal colours
 
-Five sets go with the seasonal greeting backgrounds and appear for every brand: Autumn cream, Autumn night, Festival night, Midnight gold and Lunar red.
+The five seasonal sets go with the seasonal greeting backgrounds and appear for every brand.

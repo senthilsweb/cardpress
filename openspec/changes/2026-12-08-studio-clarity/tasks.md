@@ -7,4 +7,4 @@
 - [x] Brand look (logo, fonts, colour sets) moved to Settings, Brands
 - [x] Chat reply cards (step 6, `2026-12-10-chat-history`)
 - [x] Docs (workspace, chat and the pages that named the old tabs), tests, browser check on desktop and narrow screens
-- [ ] New screenshots in the docs
+- [x] New screenshots in the docs (the guide's pictures, retaken in `ccea8d3`)

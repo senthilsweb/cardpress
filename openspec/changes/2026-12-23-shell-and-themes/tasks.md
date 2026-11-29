@@ -7,4 +7,4 @@
 - [x] Contrast and keyboard checks in every theme
 - [x] User guide text
 - [x] Deploy
-- [ ] New guide pictures
+- [x] New guide pictures (`ccea8d3`)

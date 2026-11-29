@@ -24,14 +24,14 @@
 ## What it does
 
 - **Brands**: keep several brands in one install, each with its own look, drafts, queue and accounts.
-- **Cards**: a brand profile with 28 colour sets, 6 layouts, 12 backgrounds drawn in code, and 10 sizes for LinkedIn, X, Instagram and Facebook. Export a PNG, copy it, or download every size as a zip.
+- **Cards**: a brand profile with 33 colour sets, 7 layouts, 25 backgrounds drawn in code, and 10 sizes for LinkedIn, X, Instagram and Facebook. Export a PNG, copy it, or download every size as a zip.
 - **Posts**: a rich-text editor with hashtags and alt text, and a full preview of the LinkedIn feed.
 - **Attachments**: send the card, or in its place your own image, up to 10 images, a PDF, or a video from a public `https` address (not uploaded or stored). Feed previews follow what each network accepts.
-- **Assistant**: paste an article or a web address and it proposes a post. You approve, edit or reject it. It prepares content only.
+- **Assistant**: say what to write, or give it a file or a link, and it writes the post, article or greeting into a draft. You pick from its options, then save or undo. It cannot publish.
 - **Publish**: post to LinkedIn now or at a chosen time, with a queue, per-post status and no automatic retries. A person confirms every post.
 - **Accounts**: admin, editor and writer roles, a workspace for each person, approval before publishing, and a history of every item.
 - **Public pages**: approved articles and posts as server-rendered pages that social networks can preview.
-- **MCP**: an outside agent, with an API key of your own, can read your drafts and propose content, never publish. Every call is audited.
+- **MCP**: an outside agent, with an API key of your own, can read and write your drafts and the words on their cards, and propose content. It cannot publish. Every call is audited.
 
 Everything you save lives on your server (SQLite, or Turso); nothing is kept in the browser. Credentials are encrypted.
 
@@ -71,7 +71,7 @@ Astro (static) with a React island, shadcn/ui on Tailwind CSS v4, a Go server wi
 
 ## Contributing
 
-`make test` runs the Go tests (with `-race`), the web type check and the unit tests. Work is proposed in [`openspec/changes`](openspec/changes) and recorded in the [AI-DLC record](docs/ai-dlc/README.md).
+`make test` runs the Go tests, the web type check and the unit tests; CI also runs `go vet` and the race detector. Work is proposed in [`openspec/changes`](openspec/changes) and recorded in the [AI-DLC record](docs/ai-dlc/README.md).
 
 ## Licence
 

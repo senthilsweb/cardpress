@@ -23,7 +23,7 @@
 
 ## Bolt 5: finish
 - [x] Docs: library, editor, publishing, workspace; data model complete
-- [ ] Re-record the demo (deferred: not part of this change)
+- [ ] Re-record the demo (deferred: not part of this change); re-recorded in `ccea8d3`, but approving is not shown in the film
 
 ## Added while building
 - [x] Thumbnails in the library, drawn from each item's saved design

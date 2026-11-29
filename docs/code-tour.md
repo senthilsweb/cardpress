@@ -17,14 +17,18 @@ internal/
   agent/                 the Client interface for the assistant and proposals (agenttest/ is a stand-in for tests)
   cma/                   the Claude Managed Agent adapter
   mcpserver/             the MCP tools, the audit trail
+  content/               the content schema and the writing request and reply schemas
+  pages/                 the public article and post pages
+  secure/                response headers and the content security policy
+  telemetry/             OpenTelemetry over OTLP
 web/
-  src/pages/             index.astro (landing page), studio.astro (the editor)
+  src/pages/             landing page, studio, dashboard, library, calendar, media, settings, help, sign-in
   src/card/              the card renderer: Card.tsx (layouts), backgrounds.tsx, bg/ (drop-ins)
   src/components/studio/ the editor UI
   src/components/ui/     shadcn components, and the large panel dialog
   src/lib/               API client, profiles, palettes, sizes, export, LinkedIn text rules
   src/styles/global.css  theme tokens
-scripts/record-demo/     records the demo GIF
+scripts/record-demo/     records the demo film and the guide's pictures; browser checks
 openspec/                one change proposal per piece of work
 ```
 
@@ -44,23 +48,23 @@ openspec/                one change proposal per piece of work
 | `internal/agent/agent.go` | The assistant's port: `Client`, `Proposal` and its validation |
 | `internal/mcpserver/server.go` | The tools an outside agent gets, and nothing more |
 | `internal/source/guard.go` | The checks on every address the server fetches |
-| `web/src/card/Card.tsx` | The six layouts |
+| `web/src/card/Card.tsx` | The seven layouts |
 | `web/src/components/studio/Studio.tsx` | The studio: rail, side column tabs, canvas |
 | `web/src/components/shell/Rail.tsx`, `settings/SettingsDialog.tsx` | The frame on every page; the settings dialog |
 
 ## Patterns
 
-- **Narrow interfaces.** The MCP server and the assistant get small interfaces (read drafts, propose content), not the whole service. Tests pin which tools exist and what they can reach.
+- **Narrow interfaces.** The MCP server gets small interfaces (read and write drafts, card words, notes, proposals), not the whole service. Tests pin which tools exist and what they can reach.
 - **The agent boundary.** `agent.Client` is the only thing the chat knows about its writer. The managed-agent adapter implements it. A proposal carries content fields only (kind, title, body, hashtags, alt text, rationale), and `ParseProposal` validates it the same way for every source.
 - **Untrusted text.** Source text is data. It is kept apart from messages, and sent to a model inside tags marked untrusted.
 - **A person publishes.** Nothing in `agent`, `cma` or `mcpserver` can call the publisher. Publishing is a separate, explicit request from the browser.
-- **No hidden state in the browser.** The browser keeps only the open tab; profiles, drafts, designs and preferences are on the server.
+- **Nothing in browser storage.** Profiles, drafts, designs and preferences are on the server, and a test keeps the web app from using browser storage.
 - **Migrations are embedded** in `internal/store/migrations` and run at start.
 
 ## Tests
 
 ```bash
-make test        # go vet, go test -race, web type check and unit tests
+make test        # go test, web type check and unit tests (CI also runs go vet and go test -race)
 ```
 
 The Go tests use in-memory SQLite and local fake servers (LinkedIn, the managed-agent API), so they need no network and no accounts.

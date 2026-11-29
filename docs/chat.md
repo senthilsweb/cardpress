@@ -2,19 +2,19 @@
 
 The **Assistant** writes posts and articles from what you give it into drafts, and revises them as you reply. It can change the words on a card but never its look, and it cannot publish. Publishing stays your own step in the [Full preview](publishing.md).
 
-The assistant is a [Claude Managed Agent](cma-agent.md). On a server without one, the panel says so.
+The assistant is a [Claude Managed Agent](cma-agent.md). On a server without one, the panel says so. Admins, editors and writers use it in [their own brands](cma-agent.md#who-can-use-it), within a monthly budget.
 
 ## Using it
 
 1. The assistant is the **Chat** side of the left column, and is what opens first. **Details** and **Design** sit beside it. An unsent message stays when you switch. The Chat switch shows a number when proposals are waiting for you.
    Type what you want in the message box and send it with the **send** button (or Enter; Shift+Enter adds a line). While a reply is being written the button becomes **Stop**: what you said is kept, the thread notes that the reply was stopped, and you carry on. The conversation is about the item on screen.
    To give it something to write from, use the **paperclip** in the box:
-   - **Attach a file:** PDF, Word (`.docx`), Markdown or text, up to 10 MB. You can also drop files onto the box.
+   - **Attach a file:** PDF, picture (PNG, JPEG or WebP), Word (`.docx`), Markdown or text, up to 10 MB. The assistant reads a PDF or a picture [as it looks](cma-agent.md#files). You can also drop files onto the box.
    - **Add a link:** a public web page. Pasting only an address into an empty box does the same.
    - **Paste text:** at least 40 characters. A paste over 1,500 characters becomes a source by itself.
 
-   A conversation holds up to ten sources, added at any point, and you can send them with or without a message. If one cannot be read, you are told why and nothing is sent. Text is kept up to 200,000 characters from a file or 40,000 from a web page; a cut source says so. A scanned PDF has no text to read, and a password-protected one cannot be opened.
-2. Tick **Post**, **Article** or both, then send. The draft appears on the canvas and fills in when the agent saves it. The first draft is checked against a rubric, and a card under the reply says whether it passed.
+   A conversation holds up to ten sources, added at any point, and you can send them with or without a message. If one cannot be read, you are told why and nothing is sent. Text is kept up to 200,000 characters from a file or 40,000 from a web page; a cut source says so. A PDF whose text cannot be read is still sent as a file.
+2. Tick **Post**, **Article** or both, then send. Some assistants also offer **Greeting**, which takes the post's place. The draft appears on the canvas and fills in when the agent saves it. The first draft is [scored](cma-agent.md#grading-and-scores), and a card under the reply says whether it passed, with the points under **Scorecard**.
 3. Reply to ask for changes. The assistant writes into the draft; it becomes a [version](workspace.md) when you press **Save as version**.
 4. A conversation keeps one post and one article: see **Post**, **Article** or **Both** above the canvas. Choosing another item in the picker opens the conversation about it.
 5. Conversations are saved on the server, so they are there after a reload. **New** [starts fresh](workspace.md). The bin deletes the open conversation and starts fresh; the post or article it wrote is kept.
@@ -29,7 +29,7 @@ While the assistant works, the thread shows the step it is on. It then answers w
 
 Under a reply, a card shows:
 
-- the check result of a first draft, with what was wrong if it did not pass;
+- the check result of a first draft, with its score and scorecard, and what was wrong if it did not pass;
 - **What it did**, the steps it took, folded.
 
 A reply that fails is kept too, with the reason; what it had changed can still be saved or undone. A stopped one says **Stopped**. All of it is there when the conversation is opened again. Conversations from before this show what was stored then.
@@ -74,7 +74,7 @@ These pages have no readable text for the server, so it says so. Paste the text 
 | URL fetching and the safety checks | `internal/source` |
 | Conversations, messages, proposals, approval rules | `internal/service/chat.go` |
 | Endpoints under `/api/v1/chat`, replies streamed as server-sent events | `internal/api/api.go` |
-| Tables `conversations`, `chat_messages`, `proposals` | `internal/store/migrations/0005_chat.sql` |
+| Tables `conversations`, `chat_messages`, `proposals` | `internal/store/migrations/`, from `0005_chat.sql` on |
 | The panel, the cards, the hook | `web/src/components/studio/ChatPanel.tsx`, `ProposalCard.tsx`, `web/src/lib/useChat.ts` |
 
 A proposal is validated before it is stored: the kind must be `post` or `article`, the text must fit (3,000 characters for a post including the hashtag line), hashtags must be plain words, and only the content fields are read, so a `layout` or `publish` field in an agent's answer is ignored. An invalid proposal is shown as an error and never stored or applied.
@@ -86,5 +86,9 @@ A proposal is validated before it is stored: the kind must be `post` or `article
 | `POST /api/v1/chat/conversations` | `{"profileId", "url"}` or `{"profileId", "text"}` |
 | `GET /api/v1/chat/conversations?profileId=` | The list, and which agent is answering |
 | `GET /api/v1/chat/conversations/{id}` / `DELETE` | One conversation with its messages and proposals / delete it |
-| `POST /api/v1/chat/conversations/{id}/messages` | `{"content", "write": ["post","article"], "viewing"}`. Streams `user`, `progress`, `delta` (only a note when a session was restarted), `proposal`, `message`, then `done` (or `error`). An empty message sends waiting sources. Only one reply at a time per conversation. |
+| `POST /api/v1/chat/conversations/{id}/messages` | `{"content", "write": ["post","article","greeting"], "viewing"}`. Streams `user`, `progress`, `delta` (only a note when a session was restarted), `proposal`, `message`, then `done` (or `error`). An empty message sends waiting sources. Only one reply at a time per conversation. |
+| `POST /api/v1/chat/conversations/{id}/sources` / `DELETE …/sources/{sid}` | Add a source (`{"url"}`, `{"text"}` or a multipart `file`) / take back one not yet sent |
+| `POST /api/v1/chat/conversations/{id}/replies/{mid}/save` / `…/undo` | Save what a reply changed as a version / undo it |
+| `GET /api/v1/chat/conversations?profileId=&q=` | Search by title, message or source name |
+| `GET /api/v1/chat/memories?profileId=` / `DELETE /api/v1/chat/memories/{key}?profileId=` | The assistant's notes about a brand |
 | `POST /api/v1/chat/proposals/{id}/decision` | `{"status": "approved"\|"rejected", "draftId", "edited": {…}}` |
