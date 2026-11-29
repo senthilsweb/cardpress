@@ -4,7 +4,7 @@ Open **Settings, Social accounts** (`/settings/social/`). It holds the keys and 
 
 | Network | Fields | Status |
 |---|---|---|
-| LinkedIn | Client ID, Client secret, Access token, Author URN | Can be tested; publishing comes with the LinkedIn publishing change |
+| LinkedIn | Client ID, Client secret, Access token, Author URN | Can be tested; used for [publishing](publishing.md) |
 | X | API key, API secret, Access token, Access token secret | Stored only; publishing not yet supported |
 | Instagram | App ID, App secret, Long-lived access token, Business account ID | Stored only; publishing not yet supported |
 

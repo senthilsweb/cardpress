@@ -12,7 +12,7 @@ The agents are defined and deployed from a separate repository (agent files, wri
 |---|---|
 | Deployed agents, an environment and a vault | The agent repository's deploy steps |
 | The **manifest** (`manifest.json`: ids, rubrics, the MCP address; no secret) | The agent repository's `scripts/build-manifest.sh` |
-| A CardPress API key stored in the vault | Create it in CardPress, then store it with the agent repository's vault script |
+| A CardPress API key stored in the vault | Create it in CardPress, then store it with the agent repository's vault script. It is used only to continue [conversations started with it](#who-can-use-it) |
 | An Anthropic API key | The Anthropic console |
 | A CardPress address the agents can reach over https | Your deployment |
 
@@ -112,7 +112,7 @@ Admins, editors and writers can send messages, each in **brands they own**. The 
 - If you edit a draft or card yourself, the next message tells the agent what changed.
 - Progress shows while it works. A graded article can take several minutes.
 - **Stop** interrupts the session so it stops spending. The spend cap does the same.
-- The cost at list price is shown per conversation in the history drawer.
+- The cost at list price is shown per conversation in **History**.
 - If the session is gone, a new one starts from your saved messages and sources.
 
 ## Troubleshooting
@@ -120,6 +120,6 @@ Admins, editors and writers can send messages, each in **brands they own**. The 
 | Message | Check |
 |---|---|
 | could not start a session | The API key, workspace id and manifest ids |
-| the agent finished without saying anything / cannot reach a tool | The vault key is valid and the environment allows the MCP host |
+| the agent finished without saying anything / cannot reach a tool | The environment allows the MCP host. For an older conversation on the setup vault, its key is still valid |
 | reached its spending limit | Start a new conversation, or raise the cap |
 | asked to do something that needs your confirmation | A tool in the agent files is set to ask first; the app cannot confirm yet |

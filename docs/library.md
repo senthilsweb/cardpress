@@ -7,7 +7,7 @@ The **Library** is the list of everything you have posted, scheduled and drafted
 The library shows as a **Grid** (a table, the default on wide screens) or a **List**. The choice is saved with your account.
 
 - **Sort:** click a column heading (Title, Type, Status, When, Brand). Click again to reverse the order. Dates start with the newest.
-- **Columns:** shows or hides Type, Status, When, Brand (with All brands), Written by, Approved by, Version, Planned, Public page and LinkedIn.
+- **Columns:** shows or hides Type, Status, When, Brand (with All brands), Score (the newest [grading score](cma-agent.md#grading-and-scores)), Written by, Approved by, Version, Planned, Public page and LinkedIn.
 - **The row menu (⋯):**
   - **View** opens the item as its own page (`/library/?item=draft:<id>` or `job:<id>`), read-only when it has been sent or is waiting. Clicking a row does the same. **Library** at the top, or the browser's Back, returns to the grid.
   - **Edit** opens it in the studio.
@@ -16,7 +16,7 @@ The library shows as a **Grid** (a table, the default on wide screens) or a **Li
   - **Delete.**
 - **Select rows** with the boxes, then **Delete** them together.
   - Only rows that can be deleted can be ticked. A draft must be back in draft first, and a scheduled post must be cancelled first.
-  - The confirmation says what goes. Deleting a sent post removes its record here; the post stays on LinkedIn.
+  - The confirmation says what goes. Deleting a sent post removes its record here; the post stays on LinkedIn, and the [dashboard](workspace.md#dashboard) still counts it.
   - Each row is deleted on its own, with the same checks as a single delete, and the result says which could not be.
 
 ## The list

@@ -23,7 +23,9 @@ Either way the machine stays on and there is exactly one of them: the scheduler 
 scripts/deploy-fly.sh up --app my-cardpress --region iad
 ```
 
-This creates the app, a 1 GB volume (`cardpress_data`, mounted at `/data`), sets the secrets, and deploys the image with `fly.toml`. The first run prints a generated `CARDPRESS_API_TOKEN` once. **Save it**: the app asks for it when you open `https://my-cardpress.fly.dev/studio/`.
+This creates the app, a 1 GB volume (`cardpress_data`, mounted at `/data`), sets the secrets, and deploys the image with `fly.toml`. The first run prints a generated `CARDPRESS_API_TOKEN` once. **Save it**: scripts and API calls use it.
+
+Then open `https://my-cardpress.fly.dev/studio/` and create the admin account. The first person to sign up becomes the admin, so set `CARDPRESS_ADMIN_EMAIL` in `.env` before the first deployment, or sign up at once. See [Accounts and roles](accounts.md).
 
 Add `--dry-run` to any command to print what it would do without touching Fly.
 
@@ -43,11 +45,13 @@ This uses `fly.turso.toml`: no volume, and the database settings are secrets.
 |---|---|
 | `CARDPRESS_API_TOKEN` | `.env`, or an existing Fly secret, or a new random one |
 | `CARDPRESS_SECRET_KEY` | the same rule. It encrypts stored social credentials. **Do not lose it**: without it they cannot be read |
-| `CARDPRESS_AGENT`, `CARDPRESS_AGENT_MANIFEST`, `ANTHROPIC_API_KEY`, `ANTHROPIC_WORKSPACE_ID`, budget and timeout | `.env`, if present. See [Claude Managed Agent](cma-agent.md) |
-| `CARDPRESS_MCP`, `CARDPRESS_MISSED_GRACE`, `CARDPRESS_LINKEDIN_*`, `CARDPRESS_CORS_ORIGINS` | `.env`, if present |
+| `CARDPRESS_AGENT`, `CARDPRESS_AGENT_MANIFEST`, `ANTHROPIC_API_KEY`, `ANTHROPIC_WORKSPACE_ID`, `CARDPRESS_AGENT_BUDGET_CENTS`, `CARDPRESS_AGENT_MONTH_CENTS`, `CARDPRESS_AGENT_USER_MONTH_CENTS`, `CARDPRESS_AGENT_TIMEOUT` | `.env`, if present. See [Claude Managed Agent](cma-agent.md) |
+| `CARDPRESS_PUBLIC_URL` | `.env`, if present. The assistant needs it |
+| `CARDPRESS_ADMIN_EMAIL`, `CARDPRESS_SIGNUP` | `.env`, if present. See [Accounts and roles](accounts.md) |
+| `CARDPRESS_MCP`, `CARDPRESS_MISSED_GRACE`, `CARDPRESS_LINKEDIN_VERSION`, `CARDPRESS_LINKEDIN_API_BASE`, `CARDPRESS_CORS_ORIGINS` | `.env`, if present |
 | `CARDPRESS_DB_URL`, `CARDPRESS_DB_TOKEN` | `.env` (with `--turso`) |
 
-Only these names are read from the file, and the file is parsed, not run. Values are sent to Fly on standard input, so they do not appear in the process list.
+Only these names are read from the file, and the file is parsed, not run. Set anything else from [Configuration](configuration.md) with `fly secrets set`. Values are sent to Fly on standard input, so they do not appear in the process list.
 
 ## Day to day
 
@@ -65,7 +69,7 @@ To enable the assistant, set the values in [Claude Managed Agent](cma-agent.md) 
 
 ## Notes
 
-- **Access**: the app is on the public internet. The token is a single shared guard, not user accounts: anyone with it has full access. For stricter access put Fly private networking or an access proxy in front. Fly serves HTTPS.
+- **Access**: the app is on the public internet. People sign in with [accounts](accounts.md); the API token acts as an admin, so keep it secret. Fly serves HTTPS.
 - **Volume**: it belongs to one machine in one region. Fly takes daily snapshots; `backup` takes one on demand. The image runs as root in this setup because a Fly volume is mounted root-owned (the Compose and Turso setups run as a non-root user).
 - **Size**: `shared-cpu-1x` with 256 MB is enough for one person. Change it in `fly.toml`. A password check needs 64 MB, so `fly.toml` sets `GOMEMLIMIT` to keep Go's memory under the machine size, and the server checks one password at a time. If you raise the machine size, raise `GOMEMLIMIT` with it (about 60% of the memory).
 - **Region**: pass `--region` on the first `up`; the volume and machine must be in the same region.

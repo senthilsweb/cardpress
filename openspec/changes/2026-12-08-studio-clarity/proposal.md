@@ -1,6 +1,6 @@
 # A clearer studio: navigation and one place per item
 
-**Status:** built and released; the frame was later redrawn (`2026-12-23-shell-and-themes`). Open: new screenshots in the docs.
+**Status:** built and released; the frame was later redrawn (`2026-12-23-shell-and-themes`). The guide's pictures were retaken in `ccea8d3`.
 
 ## Why
 The owner finds the studio confusing. What causes it:

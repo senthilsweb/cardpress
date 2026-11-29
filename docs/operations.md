@@ -23,7 +23,7 @@ sqlite3 data/cardpress.db ".backup 'backup/cardpress-$(date +%F).db'"
 cp data/secret.key backup/        # if you use the key file
 ```
 
-With Docker Compose, see [Deployment](deployment.md#docker-compose) for a volume backup. Profiles can also be exported as JSON from the **Profile** tab.
+With Docker Compose, see [Deployment](deployment.md#docker-compose) for a volume backup. A brand's look can also be exported as JSON under **Settings**, **Brand look**.
 
 ## Upgrading
 
@@ -52,6 +52,5 @@ With Docker Compose, see [Deployment](deployment.md#docker-compose) for a volume
 | "credentials cannot be stored" in the log | No `CARDPRESS_SECRET_KEY` and not a local setup |
 | The app says it cannot reach the server | The server is not running, or the API address is wrong (a separately hosted web app needs `CARDPRESS_CORS_ORIGINS`) |
 | A request is refused as a bad host | Without a token only `localhost` names are accepted; add yours to `CARDPRESS_ALLOWED_HOSTS` |
-| The assistant says "could not start a session" | Check `ANTHROPIC_API_KEY`, the agent and environment ids, and access to Managed Agents |
-| "this conversation was started with a different agent" | The conversation belongs to the other agent type; start a new one |
+| The assistant says "could not start a session" | Check `ANTHROPIC_API_KEY`, the ids in the agent manifest, and access to Managed Agents |
 | A scheduled post did not go out | The server was not running at that time; it shows as Missed |

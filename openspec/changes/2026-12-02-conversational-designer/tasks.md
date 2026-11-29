@@ -40,7 +40,7 @@ card in step 5, and the `project.md` line in step 6.
 - [x] `CARDPRESS_PUBLIC_URL` must match the manifest's MCP address, or the server refuses to start
 - [x] Remove the demo assistant; with none set up the chat says so (the stand-in lives in `internal/agent/agenttest`)
 - [x] Single vault: admin only, in brands the admin owns
-- [ ] Per-person vault and agent key, created on first chat
+- [x] Per-person vault and agent key, created on first chat (`2027-01-13-chat-for-everyone`, `v0.10.0`; it replaces the single, admin-only vault)
 - [x] Adapter: tool and sub-agent events as progress, outcomes in turn, verdict in the reply
 - [ ] (on hold) Recorded changes per reply; `requires_action` and `user.tool_confirmation` (with `publish_post`)
 - [x] The message blocks of the contract, with escaping; every source in every outcome; what was last seen kept per draft

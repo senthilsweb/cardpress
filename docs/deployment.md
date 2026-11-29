@@ -19,8 +19,11 @@ The Go server is required: it owns the database, the encrypted credentials, publ
 | Mode | How |
 |---|---|
 | **On-prem, one binary** | `make build && ./bin/cardpress`. The web app is embedded and talks to the same origin. |
-| **Web app and API on separate hosts** | Run the Go server with `CARDPRESS_SERVE_WEB=false`. Build the web app with `PUBLIC_API_BASE=https://api.example.com/api/v1` and host the `web/dist` folder anywhere, or run it as a Node app. Put the web origin in `CARDPRESS_CORS_ORIGINS`. |
+| **Web app and API on separate hosts** | Run the Go server with `CARDPRESS_SERVE_WEB=false`. Build the web app with `PUBLIC_API_BASE=https://api.example.com/api/v1` and host the `web/dist` folder anywhere, or run it as a Node app. Put the web origin in `CARDPRESS_CORS_ORIGINS`. See the warning below. |
 | **Development** | `make dev`: the Go API on `:8080` and Astro on `:4321`, with `/api` proxied. |
+
+!!! warning "Separate hosts and sign-in"
+    People sign in with a cookie that the web app sends only to its own address, and the API does not allow cross-origin cookies. A web app on another origin therefore cannot sign in as the code stands. Use the one-binary setup.
 
 ## Database
 
@@ -59,6 +62,8 @@ Up to 4.5 MB, a PDF, ten images and the copy a scheduled post takes were checked
 
 ## Configuration
 
+The settings for running it. [Configuration](configuration.md) lists all of them.
+
 | Variable | Flag | Default | Meaning |
 |---|---|---|---|
 | `ADDR` / `PORT` | `-addr` | `127.0.0.1:8080` | Listen address. The default is loopback only. |
@@ -66,7 +71,7 @@ Up to 4.5 MB, a PDF, ten images and the copy a scheduled post takes were checked
 | `CARDPRESS_DB_URL` | `-db` | `file:./data/cardpress.db` | Database URL. |
 | `CARDPRESS_DB_TOKEN` | | | libSQL auth token. |
 | `CARDPRESS_SERVE_WEB` | `-serve-web` | `true` | Serve the embedded web app. |
-| `CARDPRESS_API_TOKEN` | | | Bearer token required on `/api/v1` (at least 16 characters). |
+| `CARDPRESS_API_TOKEN` | | | Bearer token for scripts on `/api/v1` and `/mcp` (at least 16 characters). Needed on an exposed address. |
 | `CARDPRESS_MCP` | `-mcp` | `true` | Serve the MCP endpoint at `/mcp` for outside agents. See [MCP](mcp.md). |
 | `CARDPRESS_ALLOWED_HOSTS` | | | Extra host names the server may be reached by when there is no token (a reverse proxy or LAN name). Without a token only `localhost`, `127.0.0.1` and `::1` are answered. |
 | `CARDPRESS_SECRET_KEY` | | | Encrypts stored social credentials (at least 32 characters). Required for a hosted database or an exposed address; locally a key file is created automatically. See [Social accounts](social-settings.md). |
@@ -78,11 +83,11 @@ Up to 4.5 MB, a PDF, ten images and the copy a scheduled post takes were checked
 
 The app has [accounts](accounts.md): nothing opens until the first (admin) account exists, and people sign in. On a server reachable from the internet, set `CARDPRESS_ADMIN_EMAIL` (or create the admin yourself first), because the first person to sign up becomes the admin.
 
-The guard below is a second layer, and the way machines (scripts, MCP over HTTP) get in. To stop an exposed API from being open to everyone, the server **refuses to start** on a non-loopback address (including `:8080`) unless `CARDPRESS_API_TOKEN` is set or `CARDPRESS_INSECURE=1`. With a token, every `/api/v1` call needs `Authorization: Bearer <token>`; `/healthz` and `/api/v1/info` stay open.
+The guard below is a second layer, and the way machines (scripts, MCP over HTTP) get in. To stop an exposed API from being open to everyone, the server **refuses to start** on a non-loopback address (including `:8080`) unless `CARDPRESS_API_TOKEN` is set or `CARDPRESS_INSECURE=1`. With accounts, an `/api/v1` call needs a sign-in, an API key or the token (`Authorization: Bearer <token>`); `/healthz`, `/api/v1/info` and the sign-up and sign-in routes stay open.
 
 With **no token**, the server also answers only to `localhost` host names and refuses cross-site browser requests that change things, which stops a website you visit from driving your local CardPress (see [MCP](mcp.md#access-rules-http-and-the-json-api)). If you reach it under another name, add it to `CARDPRESS_ALLOWED_HOSTS`.
 
-The web app asks for the token when it needs one and holds it in memory only, so it is asked for again after a reload. A `PUBLIC_API_TOKEN` set at build time is visible to anyone who can load the app, so use it only on a private network.
+In the browser people sign in; the token is for scripts and API calls. A `PUBLIC_API_TOKEN` set at build time is visible to anyone who can load the app, so do not set it on a server others can reach.
 
 ## Security behind a proxy
 
@@ -114,11 +119,11 @@ docker compose up -d      # pulls ghcr.io/<owner>/cardpress:latest (or: docker c
 - **Access**: the port is published on `127.0.0.1` only. To expose it, set `CARDPRESS_BIND=0.0.0.0`, a `CARDPRESS_API_TOKEN` and a `CARDPRESS_SECRET_KEY`, and put it behind HTTPS.
 - **Assistant**: optional. See [Claude Managed Agent](cma-agent.md) for the settings.
 - **Health**: the container runs `/cardpress healthcheck` (there is no shell or curl in the image).
-- **Image tags**: `latest` and `main` follow the main branch; `vX.Y.Z` tags follow releases; set `CARDPRESS_IMAGE_TAG` to pin one.
+- **Image tags**: `latest` and `main` follow the main branch; `X.Y.Z` tags (no `v`) follow releases; set `CARDPRESS_IMAGE_TAG` to pin one.
 
 ## Moving from the older, browser-only version
 
-On first load, if the browser holds old data and the database is empty, the app offers to import it. Import copies it to the server and then removes it from the browser. The studio now has a single profile, so only the one you used last is kept. Import is refused if the database already has data.
+The app keeps nothing in browser storage and no longer offers to import data from that version. The API route `POST /api/v1/import/legacy` (admin) remains, and refuses if the database already has data.
 
 ## Scheduled posts
 

@@ -7,7 +7,7 @@ How the screens are arranged, and what is remembered.
 Every signed-in page has a **header** and a **side bar**, and shows the page on its own surface (`components/shell/Rail.tsx`).
 
 - **Header:** the logo, the **brand menu** (switch brand, **New brand**, **Manage brands**), the open page's controls (in the studio: Post or Article, the version, the item picker and **New**), light or dark, the user guide and the person's menu (**Appearance**, **User guide**, **About CardPress** with the version, build, database and the assistant's versions, **Sign out**).
-- **Side bar:** Dashboard, Studio, Calendar and Guide go to their pages; **Library** and **Settings** open a panel listing theirs (Library: All, Posts, Articles. Settings: Account, Appearance, API keys; Brands, Brand look, Social accounts; AI Assistant: Overview, Brand assistant, Writing guides; for admins Users, Security. Overview and Brand assistant are for admins too). Esc or a press outside closes it. At the bottom: hide the studio's work column (**Ctrl/⌘ + \\**), and show icons only (remembered in the browser).
+- **Side bar:** Dashboard, Studio, Calendar and Guide go to their pages; **Library** and **Settings** open a panel listing theirs (Library: All, Posts, Articles. Settings: Account, Appearance, API keys; Brands, Brand look, Social accounts; AI Assistant: Overview, Brand assistant, Writing guides; for admins Users, Security. Overview and Brand assistant are for admins too). Esc or a press outside closes it. At the bottom: hide the studio's work column (**Ctrl/⌘ + \\**), and show icons only (saved with your account).
 - On a narrow screen the header is shorter and the side bar runs along the bottom.
 
 ## Dashboard
@@ -16,11 +16,12 @@ Every signed-in page has a **header** and a **side bar**, and shows the page on 
 
 - **Totals:** brands the person may open (archived ones left out), LLM cost over them, and for an administrator the active and disabled accounts.
 - **Period:** 7, 30 (default) or 90 days, all time, or chosen days; saved with your account. **Custom** opens a calendar in a pop-up (`components/dashboard/DateRange.tsx`).
-- For the open brand, or **All brands**: posts and articles created in the period, by where they stand now, and the assistant's cost, sessions, replies, working time and largest sessions in it.
+- For the open brand, or **All brands**: posts and articles created in the period, by where they stand now, and the assistant's cost, sessions, replies, working time, average session, share of cached input and largest sessions (with their tier) in it. A brand with a monthly budget shows how much is spent. With All brands there is also a line for each brand.
+- **Draft checks** (once a draft has been graded): the average score, how many passed and the latest checks. They cover all time.
 - The next five scheduled items and the five last edited do not follow the period.
 - A count opens the Library on the same days (`?from=&to=`), which says so and can show all dates again.
 
-Figures come from items, publishing jobs, `chat_usage` and `users` (`GET /api/v1/dashboard`). A post that was scheduled or sent counts by the day its draft was created. Cost is the list price the agent service reports for chat replies; sessions started outside CardPress and deleted conversations are not counted. Days and weeks are the person's own.
+Figures come from items, publishing jobs, `chat_usage`, `deleted_posts` and `users` (`GET /api/v1/dashboard`), and the draft checks from `draft_checks` (`GET /api/v1/checks`). A post that was scheduled or sent counts by the day its draft was created. Cost is the list price the agent service reports for chat replies; sessions started outside CardPress are not counted. A deleted conversation stays counted, and so does a sent post whose record was deleted. Days and weeks are the person's own.
 
 ## Media
 

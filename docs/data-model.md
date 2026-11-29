@@ -1,6 +1,6 @@
 # Data model
 
-CardPress keeps everything in one database: SQLite in a file by default, or Turso (libSQL) with `CARDPRESS_DB`. The schema is made of numbered migrations in `internal/store/migrations/`, applied in order at start-up and recorded in `schema_migrations`. This page describes the schema as it is (migrations 0001 to 0016). **It is updated with every migration.**
+CardPress keeps everything in one database: SQLite in a file by default, or Turso (libSQL) with `CARDPRESS_DB_URL`. The schema is made of numbered migrations in `internal/store/migrations/`, applied in order at start-up and recorded in `schema_migrations`. This page describes the schema as it is (migrations 0001 to 0039). **It is updated with every migration.**
 
 ## Conventions
 
@@ -37,6 +37,15 @@ erDiagram
     users ||--o{ profiles : "owns (owner_id)"
     users ||--o{ drafts : "writes (created_by)"
     users ||--o{ conversations : "chats (user_id)"
+    users ||--o| assistant_vaults : "assistant acts as"
+    users ||--o{ person_spend : "monthly cost"
+    profiles ||--o| brand_assistant : "assistant settings"
+    profiles ||--o{ brand_guides : "writing guides"
+    profiles ||--o{ assistant_spend : "monthly cost"
+    profiles ||--o{ draft_checks : "scores"
+    profiles ||--o{ deleted_posts : "still counted"
+    conversations ||--o{ chat_usage : "cost"
+    conversations ||--o{ conversation_sources : "reads"
     preferences
     mcp_audit
 ```
@@ -54,7 +63,7 @@ Rows are owned by a person through `owner_id`, `created_by` and `user_id`, shown
 | `assets` | 0027 | `id` (PK), `profile_id`, `kind` (image, pdf, video), `name`, `tags` (JSON), `hash`, `link`, `mime`, `size`, `width`, `height`, `thumb`, `thumb_mime`, `created_by`, `created_at`, `updated_at`. A brand's media library. Card designs and brands name an entry as `asset:<id>` |
 | `asset_blobs` | 0027 | `hash` (PK), `data`. Each distinct file once; removed with its last entry |
 | `designs` | 0001 | `profile_id` (PK), `data` (JSON: the brand's current card design), `updated_at` |
-| `preferences` | 0001 | `key` (PK), `value` (JSON), `updated_at`. Keys: `theme`, `layout`, `customFonts`, `activeProfile`, `envProfile`, `security` |
+| `preferences` | 0001 | `key` (PK), `value` (JSON), `updated_at`. Keys: `theme`, `layout`, `customFonts`, `activeProfile`, `envProfile`, `security`, `assistant` |
 
 `envProfile` names the brand that the `CARDPRESS_<NETWORK>_<FIELD>` environment variables belong to. It is set when the first brand is saved and is never moved.
 
@@ -62,7 +71,7 @@ Rows are owned by a person through `owner_id`, `created_by` and `user_id`, shown
 
 | Table | Migration | Columns |
 |---|---|---|
-| `drafts` | 0002, 0009, 0014, 0019 | `id` (PK), `revision` (moves with every change to what the draft says or shows), `profile_id`, `kind` (`post` or `article`), `status` (`draft`, `approved`, `scheduled`, `published`), `doc` (JSON, the editor's rich text), `hashtags` (JSON array), `alt_text`, `unicode_styles` (0/1), `title`, `design` (JSON, the card), `design_version`, `approved_at`, `scheduled_at`, `timezone`, `slug`, `summary`, `page_at`, `cover` (BLOB), `attachment_kind` (`card`, `image`, `document`, `images` or `video`), `attachment` (BLOB, the post's own file), `attachment_type`, `attachment_title`, `video_url`, `video_size`, `created_by`, `approved_by` (user ids), `created_at`, `updated_at`. Indexes `(profile_id, updated_at DESC)`, `(profile_id, status, updated_at DESC)`, unique `(kind, slug)` where `slug` is set, and `(kind, page_at DESC)` for live pages |
+| `drafts` | 0002, 0009, 0010, 0011, 0014, 0016, 0019, 0023 | `id` (PK), `revision` (moves with every change to what the draft says or shows), `profile_id`, `kind` (`post` or `article`), `status` (`draft`, `approved`, `scheduled`, `published`), `doc` (JSON, the editor's rich text), `hashtags` (JSON array), `alt_text`, `unicode_styles` (0/1), `title`, `design` (JSON, the card), `design_version`, `approved_at`, `scheduled_at`, `timezone`, `slug`, `summary`, `page_at`, `cover` (BLOB), `attachment_kind` (`card`, `image`, `document`, `images` or `video`), `attachment` (BLOB, the post's own file), `attachment_type`, `attachment_title`, `video_url`, `video_size`, `audience`, `topic`, `campaign`, `review_notes` (0023, none published), `created_by`, `approved_by` (user ids), `created_at`, `updated_at`. Indexes `(profile_id, updated_at DESC)`, `(profile_id, status, updated_at DESC)`, unique `(kind, slug)` where `slug` is set, and `(kind, page_at DESC)` for live pages |
 
 `doc` is a TipTap/ProseMirror document: `{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"…"}]}]}`. It is limited to 25 MB, because an article keeps its images inside its text as base64 (`{"type":"image","attrs":{"src":"data:image/png;base64,…"}}`).
 
@@ -82,11 +91,11 @@ A job is a snapshot: its `body`, `hashtags`, `alt_text` and `image` are copied w
 
 | Table | Migration | Columns |
 |---|---|---|
-| `conversations` | 0005, 0011, 0017, 0022 | `id` (PK), `user_id`, `profile_id`, `title`, `session_id`, `source_kind`, `source_url`, `source_title`, `source_text`, `source_truncated`, `post_draft_id`, `article_draft_id`, `graded` (kinds whose first draft was checked), `seen` (each item as the assistant last saw it), `tier` (0031), `created_at`, `updated_at` |
+| `conversations` | 0005, 0011, 0017, 0022, 0031, 0038 | `id` (PK), `user_id`, `profile_id`, `title`, `session_id`, `source_kind`, `source_url`, `source_title`, `source_text`, `source_truncated`, `post_draft_id`, `article_draft_id`, `graded` (kinds whose first draft was checked), `seen` (each item as the assistant last saw it), `tier` (0031), `session_user` (0038: whose vault the session uses; empty for the server's own), `created_at`, `updated_at` |
 | `agent_memories` | 0019 | `profile_id`, `key` (PK together), `content`, `created_by`, `created_at`, `updated_at` |
 | `draft_versions.revision` | 0021 | the state of the draft a version holds |
-| `chat_usage` | 0020 | `id` (PK), `conversation_id`, `message_id`, `session_id`, `total_cents` (the session's running total), `added_cents`, `active_seconds`, `created_at`, `total_input`, `total_cached`, `added_input`, `added_cached` (0033: input tokens, and those read from the prompt cache) |
-| `conversation_sources` | 0018 | `id` (PK), `conversation_id`, `message_id`, `kind` (`url`, `text`, `md`, `docx`, `pdf`), `name`, `url`, `chars`, `truncated`, `text`, `data` (a PDF as attached), `delivered`, `created_at` |
+| `chat_usage` | 0020, 0033, 0037 | `id` (PK), `conversation_id`, `message_id`, `session_id`, `total_cents` (the session's running total), `added_cents`, `active_seconds`, `created_at`, `total_input`, `total_cached`, `added_input`, `added_cached` (0033: input tokens, and those read from the prompt cache), `profile_id`, `title`, `tier` (0037). Kept when the conversation is deleted; deleted with the brand |
+| `conversation_sources` | 0018 | `id` (PK), `conversation_id`, `message_id`, `kind` (`url`, `text`, `md`, `docx`, `pdf`, `image`), `name`, `url`, `chars`, `truncated`, `text`, `data` (a PDF or picture as attached), `delivered`, `created_at` |
 | `chat_messages` | 0005 | `id` (PK), `conversation_id`, `seq`, `role` (`user` or `assistant`), `content`, `created_at`, `status` (`done`, `failed` or `stopped`), `detail` (JSON: steps, items changed, check results, error). Unique `(conversation_id, seq)` |
 | `chat_changes` | 0025 | `id` (PK), `conversation_id`, `message_id`, `draft_id`, `before` (JSON, held while it can be undone), `before_revision`, `after_revision`, `status` (`open`, `pending`, `saved`, `undone`, `passed`), `version`, `created_at` |
 | `choices` | 0025 | `id` (PK), `conversation_id`, `message_id`, `draft_id`, `field`, `options` (JSON, recommended first), `status` (`pending`, `chosen`, `dismissed`, `superseded`), `chosen`, `created_at`, `decided_at` |
@@ -97,6 +106,7 @@ A job is a snapshot: its `body`, `hashtags`, `alt_text` and `image` are copied w
 | `draft_checks` | 0036 | `id` (PK), `draft_id`, `conversation_id`, `profile_id`, `kind`, `score` (percent; NULL without a scorecard), `pass_mark`, `passed`, `round`, `note`, `items` (the scorecard as JSON), `created_at`. Kept when the draft is deleted (with the title it had); deleted with the brand |
 | `assistant_vaults` | 0038 | `user_id` (PK), `vault_id`, `key_id`, `created_at`: the vault the assistant uses to act as a person. `api_keys.managed` marks that key; `conversations.session_user` says whose vault a session uses |
 | `person_spend` | 0039 | `user_id`, `month` (PK together), `cents`: cost in brands without a budget, counted against the person's monthly limit |
+| `deleted_posts` | 0037 | `id` (PK, the publishing job it was), `profile_id`, `title`, `post_url`, `created_at` (the day the item is counted on), `published_at`, `deleted_at`. A post that went out and was deleted is still counted; deleted with the brand |
 | `brand_guides` | 0032 | `profile_id`, `kind` (`post`, `article`, `greeting`), `version` (PK together), `body` (empty: our house style), `created_by`, `created_at` |
 | `assistant_models` | 0034 | `id`, `name`: the models and what people read. Master data; no screen changes it |
 | `assistant_tiers` | 0034 | `id`, `name`, `about`, `position`: what each tier is called |
@@ -199,8 +209,8 @@ stateDiagram-v2
 | `user_roles` | `user_id`, `role` (`admin`, `editor` or `writer`); primary key `(user_id, role)`. One row each today, but a person may hold several: what they may do is everything any of their roles allows |
 | `sessions` | `token_hash` (PK, the hash of the cookie value), `user_id`, `created_at`, `last_seen_at` (last use), `expires_at` (`created_at` plus the longest session at sign-in) |
 | `security_events` (0028) | `id` (PK), `at`, `event`, `actor`, `subject` (emails), `address`, `detail`. The newest 2000; never a password or token |
-| `user_preferences` | `(user_id, key)` (PK), `value`, `updated_at`: theme, palette, layout, the open brand, custom fonts and `ui` (view choices). System-wide keys (such as `envProfile` and `security`, the saved security settings) stay in `preferences` |
-| `api_keys` | `id` (PK), `user_id`, `name`, `prefix` (the key's first characters, to tell keys apart), `key_hash` (SHA-256 of the key; unique; **the key itself is never stored**), `scope` (`editor`), `created_at`, `last_used_at`, `revoked_at` (empty while the key works) |
+| `user_preferences` | `(user_id, key)` (PK), `value`, `updated_at`: theme, palette, layout, the open brand, custom fonts and `ui` (view choices). System-wide keys (such as `envProfile`, `security`, the saved security settings, and `assistant`, the server's monthly amounts) stay in `preferences` |
+| `api_keys` | `id` (PK), `user_id`, `name`, `prefix` (the key's first characters, to tell keys apart), `key_hash` (SHA-256 of the key; unique; **the key itself is never stored**), `scope` (`editor`), `created_at`, `last_used_at`, `revoked_at` (empty while the key works), `managed` (0038: 1 for the assistant's key, which its person does not see or revoke) |
 
 Indexes: `users.email` is unique; `user_roles` and `user_preferences` are keyed by their primary keys; `sessions` has `(user_id)` and `(expires_at)`; `api_keys` has `(user_id)` and a unique `key_hash`; `profiles` has `(owner_id)`.
 
@@ -210,20 +220,20 @@ A brand belongs to the person in `profiles.owner_id`, and everything keyed by `p
 
 **Sessions and keys.** A session ends when unused for the idle time or older than the longest time (20 minutes and 12 hours unless changed); both are checked on every request, and ended rows are removed. A key is revoked by setting `revoked_at`; a revoked key, or a key whose person is `disabled`, is refused. `last_used_at` is written at most once a minute.
 
-**What is removed with what.** Deleting a brand removes its designs, drafts (with their versions), posts and attempts, conversations (with messages and proposals) and credentials. Deleting a draft removes its versions. Disabling a person keeps their rows and ends their sessions and keys.
+**What is removed with what.** Deleting a brand removes its designs, details, assistant settings, writing guides, media library, notes, drafts (with their versions and pictures), posts and attempts, conversations (with messages, sources, proposals, changes, choices and writing requests), usage, draft checks, deleted posts and credentials. The monthly cost totals (`assistant_spend`, `person_spend`) and `budget_alerts` stay. Deleting a draft removes its versions, pictures and writing request; its checks stay. Deleting a conversation keeps what it cost. Deleting the record of a sent post adds it to `deleted_posts`. Disabling a person keeps their rows and ends their sessions and keys.
 
 ### History
 
-`draft_versions` holds one row per saved state of an item: `draft_id`, `seq` (1, 2, 3… per item), `label` (`created`, `auto`, `manual`, `approved`, `sent`, `restored`), `note`, `kind`, `title`, `doc`, `hashtags`, `alt_text`, `unicode_styles`, `design`, `design_version`, `blobs`, `created_by`, `created_at`. Versions are taken when an item is created, approved, sent or restored, when saved by hand, and automatically after a change if ten minutes have passed since the last. At most 100 are kept per item (the oldest automatic ones go first). In a version's `doc` each picture is replaced by `blob:<hash>`; `doc_blobs` (`hash`, `mime`, `data`) holds each distinct picture once, so ten versions of an article with seven pictures store seven pictures, not seventy. Pictures no version refers to are removed.
+`draft_versions` holds one row per saved state of an item: `draft_id`, `seq` (1, 2, 3… per item), `label` (`created`, `auto`, `manual`, `approved`, `sent`, `restored`), `note`, `kind`, `title`, `doc`, `hashtags`, `alt_text`, `unicode_styles`, `design`, `design_version`, `blobs`, `created_by`, `created_at`, `audience`, `topic`, `campaign` (0023) and `revision` (0021). Versions are taken when an item is created, approved, sent or restored, when saved by hand, and automatically after a change if ten minutes have passed since the last. At most 100 are kept per item (the oldest automatic ones go first). In a version's `doc` each picture is replaced by `blob:<hash>`; `doc_blobs` (`hash`, `mime`, `data`) holds each distinct picture once, so ten versions of an article with seven pictures store seven pictures, not seventy. Pictures no version refers to are removed.
 
 | Table | Columns |
 |---|---|
-| `draft_versions` | `id` (PK), `draft_id`, `seq`, `label`, `note`, `kind`, `title`, `doc`, `hashtags`, `alt_text`, `unicode_styles`, `design`, `design_version`, `blobs` (JSON list of the picture hashes the version uses), `created_by`, `created_at`. Unique `(draft_id, seq)` |
+| `draft_versions` | `id` (PK), `draft_id`, `seq`, `label`, `note`, `kind`, `title`, `doc`, `hashtags`, `alt_text`, `unicode_styles`, `design`, `design_version`, `blobs` (JSON list of the picture hashes the version uses), `created_by`, `created_at`, `audience`, `topic`, `campaign`, `revision`. Unique `(draft_id, seq)` |
 | `doc_blobs` | `hash` (PK, SHA-256 of the picture), `mime`, `data` (BLOB) |
 
 ### The design column
 
-`drafts.design` is the card, as the typed JSON `service.CardDesign` (version in `design_version`, currently 1): `sizeId`, `layout` (`hero`, `center`, `quote`, `stat`, `split`, `cover`), `background`, `paletteId`, `seed`, `eyebrow`, `title`, `subtitle`, `footer`, `footerLeft`, `tag`, `quoteAuthor`, `statValue`, `titleScale` (0.2 to 4), `intensity` and `bottomFade` (0 to 1), `showLogo`, `showFooter`, `photos` (data URLs, at most 12), `screenshot`, `bgImage`, and `fonts` by role. The server refuses unknown fields, out-of-range numbers and unknown layouts. A draft saved without a design has none (`design_version` 0), and the editor starts it from the brand's design.
+`drafts.design` is the card, as the typed JSON `service.CardDesign` (version in `design_version`, currently 1): `sizeId`, `layout` (`hero`, `center`, `quote`, `stat`, `split`, `cover`, `greeting`), `background`, `paletteId`, `seed`, `eyebrow`, `title`, `subtitle`, `footer`, `footerLeft`, `tag`, `quoteAuthor`, `statValue`, `titleScale` (0.2 to 4), `intensity` and `bottomFade` (0 to 1), `showLogo`, `showFooter`, `signature`, `ornament`, `noOrnament`, `shade` (0 to 1), `noFooter`, `noFooterLeft` (a footer cleared on purpose), `photos` (data URLs, at most 12), `screenshot`, `bgImage`, and `fonts` by role. The server refuses unknown fields, out-of-range numbers and unknown layouts. A draft saved without a design has none (`design_version` 0), and the editor starts it from the brand's design.
 
 The editor and the library draw the card from this one object with the same component, so a design is never described twice. The brand's own design (`designs`) stays as the starting point for new items.
 

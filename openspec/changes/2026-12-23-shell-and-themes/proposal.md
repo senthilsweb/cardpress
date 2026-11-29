@@ -1,6 +1,6 @@
 # A header, a labelled side bar, and colour themes
 
-**Status:** released and deployed (2026-11-27). Open: new guide pictures.
+**Status:** released and deployed (2026-11-27). The guide's pictures were retaken in `ccea8d3`.
 
 ## Why
 The navigation is icons without names, the logo and brand sit in the same square, and the colours cannot be chosen.

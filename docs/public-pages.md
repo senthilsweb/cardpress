@@ -42,7 +42,7 @@ Set `CARDPRESS_PUBLIC_URL` (for example `https://example.com`) so canonical link
 - What you wrote cannot break the page: all text is escaped, links are limited to web and mail addresses, a picture that is not an embedded image is not served, and the structured data cannot close its own script tag.
 - Pages are sent with a strict content-security policy (no scripts, images from the same site only), `nosniff`, and a referrer policy. A picture is served with a sandbox policy.
 - `GET` and `HEAD` only. Pages and pictures carry an `ETag`, so a crawler's second visit costs a `304`. A page can be cached for five minutes, a picture for a day.
-- `robots.txt` allows the pages and keeps crawlers out of `/api/`, `/mcp`, `/studio/` and `/library/`.
+- `robots.txt` allows the pages and keeps crawlers out of `/api/`, `/mcp`, `/studio/`, `/library/`, `/dashboard/` and `/media/`.
 
 Check a preview with the link-preview tool of each network after publishing; they fetch the page the way a visitor would, so the server must be reachable from the internet at `CARDPRESS_PUBLIC_URL`.
 

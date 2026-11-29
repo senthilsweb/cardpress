@@ -1,6 +1,6 @@
 # Changes: where things stand
 
-As of 2026-11-28. Latest release, deployed: **`v0.10.0`**. "Released" means in a release or in the code deployed before versions
+As of 2026-11-29. Latest release, deployed: **`v0.10.0`**. "Released" means in a release or in the code deployed before versions
 began (`v0.2.0`). Each change's `tasks.md` is the record; this page repeats what is open there.
 
 ## Next
@@ -8,8 +8,9 @@ Proposed on 2026-11-28; the first two are released in `v0.6.1` and the agents ar
 [`2027-01-06-brand-assistant-settings`](changes/2027-01-06-brand-assistant-settings/proposal.md) (tier, checks,
 writing guides and a budget per brand) and [`2027-01-07-sign-in-cache`](changes/2027-01-07-sign-in-cache/proposal.md).
 [`2027-01-08-plans-and-payments`](changes/2027-01-08-plans-and-payments/proposal.md) (Free and Premium, credit, billing
-screens) and [`2027-01-12-media-ownership`](changes/2027-01-12-media-ownership/proposal.md) (a shared library) are
-proposals for discussion.
+screens) is agreed by the owner except for what its "Still open" lists, and not built.
+[`2027-01-12-media-ownership`](changes/2027-01-12-media-ownership/proposal.md) (a shared library) is a proposal, not
+built.
 [`2027-01-09-settings-layout`](changes/2027-01-09-settings-layout/proposal.md) (one layout for every settings page) is
 released in `v0.7.0`.
 [`2027-01-10-writing-contracts`](changes/2027-01-10-writing-contracts/proposal.md) (request and reply schemas for the
@@ -46,18 +47,19 @@ The owner also has issues from basic testing to report, for a bug fix bolt.
 | [`2026-11-26-content-workflow`](changes/2026-11-26-content-workflow/proposal.md) | Content workflow: draft, approve, publish | Released | 1 |
 | [`2026-11-27-public-pages`](changes/2026-11-27-public-pages/proposal.md) | Public pages for articles and posts | Released | 1 |
 | [`2026-11-28-editor-and-versions`](changes/2026-11-28-editor-and-versions/proposal.md) | A better long-article editor, and version history | Released |  |
-| [`2026-11-28-user-accounts`](changes/2026-11-28-user-accounts/proposal.md) | Sign-in, roles and separate workspaces | Released | 1 |
+| [`2026-11-28-user-accounts`](changes/2026-11-28-user-accounts/proposal.md) | Sign-in, roles and separate workspaces | Released |  |
 | [`2026-11-29-editor-text-not-saved`](changes/2026-11-29-editor-text-not-saved/proposal.md) | Issue: typed text was never saved | Released |  |
 | [`2026-11-29-linkedin-test-connection-issue`](changes/2026-11-29-linkedin-test-connection-issue/proposal.md) | Issue: LinkedIn "Test connection" rejects the Client ID and secret on the deployed server | Released | 3 |
+| [`2026-11-29-out-of-memory-on-sign-in`](changes/2026-11-29-out-of-memory-on-sign-in.md) | Issue: the server ran out of memory on sign-in | Released |  |
 | [`2026-11-30-linkedin-attachments`](changes/2026-11-30-linkedin-attachments/proposal.md) | LinkedIn attachments: your own image, several images, a document, a video | Released | 12 |
 | [`2026-12-01-opentelemetry`](changes/2026-12-01-opentelemetry/proposal.md) | OpenTelemetry: traces, metrics and logs over OTLP | Released | 3 |
-| [`2026-12-02-conversational-designer`](changes/2026-12-02-conversational-designer/proposal.md) | Conversational designer: the assistant writes the card's words and the post, and can post | Part released; agent posting on hold | 12 |
+| [`2026-12-02-conversational-designer`](changes/2026-12-02-conversational-designer/proposal.md) | Conversational designer: the assistant writes the card's words and the post, and can post | Part released; agent posting on hold | 11 |
 | [`2026-12-03-chat-workspace`](changes/2026-12-03-chat-workspace/proposal.md) | Chat workspace: talk on the left, see the post and the article | Part released; change lines in `v0.5.0` | 1 |
 | [`2026-12-04-publishing-calendar`](changes/2026-12-04-publishing-calendar/proposal.md) | Publishing calendar | Released |  |
 | [`2026-12-05-versions-and-publish-lock`](changes/2026-12-05-versions-and-publish-lock/proposal.md) | Versions of every change, and published items stay published | Released |  |
 | [`2026-12-06-content-schema`](changes/2026-12-06-content-schema/proposal.md) | Content fields: one schema for the studio and the agents | Released |  |
 | [`2026-12-07-assistant-choices`](changes/2026-12-07-assistant-choices/proposal.md) | Choosing options, and saving a reply as a version | Released |  |
-| [`2026-12-08-studio-clarity`](changes/2026-12-08-studio-clarity/proposal.md) | A clearer studio: navigation and one place per item | Released | 1 |
+| [`2026-12-08-studio-clarity`](changes/2026-12-08-studio-clarity/proposal.md) | A clearer studio: navigation and one place per item | Released |  |
 | [`2026-12-09-content-grid`](changes/2026-12-09-content-grid/proposal.md) | A grid of posts and articles | Released | 1 |
 | [`2026-12-10-chat-history`](changes/2026-12-10-chat-history/proposal.md) | The whole conversation, reopened | Released |  |
 | [`2026-12-11-content-embeddings`](changes/2026-12-11-content-embeddings/proposal.md) | Published posts and articles as vector embeddings | Proposed; deferred | 6 |
@@ -70,7 +72,7 @@ The owner also has issues from basic testing to report, for a bug fix bolt.
 | [`2026-12-20-pluggable-ornaments`](changes/2026-12-20-pluggable-ornaments/proposal.md) | Pluggable ornaments | `v0.4.0` |  |
 | [`2026-12-21-media-library`](changes/2026-12-21-media-library/proposal.md) | Media library, per brand | `v0.2.1`, `v0.3.0` |  |
 | [`2026-12-22-dialogs-and-settings`](changes/2026-12-22-dialogs-and-settings/proposal.md) | One dialog design, and settings in a dialog | Released |  |
-| [`2026-12-23-shell-and-themes`](changes/2026-12-23-shell-and-themes/proposal.md) | A header, a labelled side bar, and colour themes | Released | 1 |
+| [`2026-12-23-shell-and-themes`](changes/2026-12-23-shell-and-themes/proposal.md) | A header, a labelled side bar, and colour themes | Released |  |
 | [`2026-12-24-preview-and-about`](changes/2026-12-24-preview-and-about/proposal.md) | Preview from the canvas, "see less", and About | `v0.2.0` |  |
 | [`2026-12-25-brand-details`](changes/2026-12-25-brand-details/proposal.md) | Brand details: who the brand is | `v0.2.0` |  |
 | [`2026-12-26-brand-dashboard`](changes/2026-12-26-brand-dashboard/proposal.md) | A dashboard for each brand | `v0.2.0` |  |
@@ -88,7 +90,8 @@ The owner also has issues from basic testing to report, for a bug fix bolt.
 | [`2027-01-09-settings-layout`](changes/2027-01-09-settings-layout/proposal.md) | One layout for the settings, tier and default-guide master data | `v0.7.0` |  |
 | [`2027-01-10-writing-contracts`](changes/2027-01-10-writing-contracts/proposal.md) | A strict schema for each request and reply of the writers | `v0.8.0`; agents applied | paid checks |
 | [`2027-01-11-scored-grading`](changes/2027-01-11-scored-grading/proposal.md) | Scored grading, files the agents read, the whole card | `v0.9.0`; agents applied | real checks on Standard and Strong |
-| [`2027-01-08-plans-and-payments`](changes/2027-01-08-plans-and-payments/proposal.md) | Plans and payments | Sketch for discussion | |
+| [`2027-01-08-plans-and-payments`](changes/2027-01-08-plans-and-payments/proposal.md) | Plans and payments | Agreed except what is still open; not built | |
+| [`2027-01-12-media-ownership`](changes/2027-01-12-media-ownership/proposal.md) | A shared media library | Proposal; not built | |
 | [`2027-01-13-chat-for-everyone`](changes/2027-01-13-chat-for-everyone/proposal.md) | The chat for editors and writers, acting as themselves; $10 a month for each person | `v0.10.0` | a real message from a non-admin |
 
 ## Open tasks
@@ -121,16 +124,13 @@ Older items include checks against real accounts that cost money or post publicl
 - Docs (workspace, publishing, social accounts, reference) and the demo
 
 ### `2026-11-25-library-and-account-menu`
-- Re-record the demo with the account menu (deferred: not part of this change)
+- Re-record the demo with the account menu (deferred: not part of this change); re-recorded, but the account menu is not opened in the film
 
 ### `2026-11-26-content-workflow`
-- Re-record the demo (deferred: not part of this change)
+- Re-record the demo (deferred: not part of this change); re-recorded, but approving is not shown in the film
 
 ### `2026-11-27-public-pages`
-- Re-record the demo (deferred: not part of this change)
-
-### `2026-11-28-user-accounts`
-- Re-record the demo
+- Re-record the demo (deferred: not part of this change); re-recorded, but public pages are not shown in the film
 
 ### `2026-11-29-linkedin-test-connection-issue`
 - Reproduce on the deployed server and read the error code now shown
@@ -163,7 +163,6 @@ Older items include checks against real accounts that cost money or post publicl
 - (on hold) Tool `publish_post`: scope, card check, approve if needed, create and run the job, daily limit
 - (on hold) Pinned test: the new method list and tool list; server instructions rewritten
 - (on hold) Run for real against LinkedIn from an MCP client (ask the owner before each real post)
-- Per-person vault and agent key, created on first chat
 - (on hold) Recorded changes per reply; `requires_action` and `user.tool_confirmation` (with `publish_post`)
 - (on hold) Chat events `evaluation`, `confirm`; `POST /chat/conversations/{id}/confirm`; the Post / Cancel card
 - Try it against the real account (ask first: it costs money)
@@ -172,9 +171,6 @@ Older items include checks against real accounts that cost money or post publicl
 
 ### `2026-12-03-chat-workspace`
 - Try a mounted PDF with a managed session (ask first: it costs money)
-
-### `2026-12-08-studio-clarity`
-- New screenshots in the docs
 
 ### `2026-12-09-content-grid`
 - Audience, topic and campaign columns once the content schema adds them
@@ -205,9 +201,6 @@ Deferred (owner, 2026-11-27).
 - Art sets for Diwali, New Year, Lunar New Year
 - Templates in the picker
 - Tests, browser check at every size, deploy
-
-### `2026-12-23-shell-and-themes`
-- New guide pictures
 
 ### `2026-12-28-versions`
 - Look at the version in About CardPress on a deployed app
