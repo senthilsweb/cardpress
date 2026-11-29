@@ -1,6 +1,6 @@
 # The chat for editors and writers
 
-**Status:** asked for by the owner on 2026-11-29; built, not released.
+**Status:** asked for by the owner on 2026-11-29; built; released in v0.10.0 on 2026-11-29; a real message from a non-admin is open.
 
 ## As it was
 Only the administrator could chat: the agents' tools acted with one stored key, which is one account.
