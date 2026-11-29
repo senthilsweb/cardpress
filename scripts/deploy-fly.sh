@@ -57,7 +57,7 @@ has_secret() { secret_names | grep -qx "$1"; }
 volume_exists() { [ "$DRY" = 1 ] && return 1; fly volumes list -a "$APP" 2>/dev/null | grep -q "$VOLUME"; }
 
 # Settings copied from the env file to Fly secrets. Only these names are read, and the file is parsed, never executed.
-PASSTHROUGH="CARDPRESS_AGENT CARDPRESS_AGENT_MANIFEST ANTHROPIC_WORKSPACE_ID CARDPRESS_AGENT_BUDGET_CENTS CARDPRESS_AGENT_TIMEOUT ANTHROPIC_API_KEY CARDPRESS_PUBLIC_URL CARDPRESS_MCP CARDPRESS_MISSED_GRACE CARDPRESS_LINKEDIN_VERSION CARDPRESS_LINKEDIN_API_BASE CARDPRESS_CORS_ORIGINS"
+PASSTHROUGH="CARDPRESS_AGENT CARDPRESS_AGENT_MANIFEST ANTHROPIC_WORKSPACE_ID CARDPRESS_AGENT_BUDGET_CENTS CARDPRESS_AGENT_MONTH_CENTS CARDPRESS_AGENT_USER_MONTH_CENTS CARDPRESS_AGENT_TIMEOUT ANTHROPIC_API_KEY CARDPRESS_PUBLIC_URL CARDPRESS_MCP CARDPRESS_MISSED_GRACE CARDPRESS_LINKEDIN_VERSION CARDPRESS_LINKEDIN_API_BASE CARDPRESS_CORS_ORIGINS CARDPRESS_ADMIN_EMAIL CARDPRESS_SIGNUP"
 [ "$TURSO" = 1 ] && PASSTHROUGH="CARDPRESS_DB_URL CARDPRESS_DB_TOKEN $PASSTHROUGH"
 
 env_value() { # KEY from the env file: the last uncommented KEY=value line, quotes stripped
@@ -102,7 +102,7 @@ set_secrets() {
     echo
     echo "A new API token was generated. Save it now, it is not shown again:"
     echo "  CARDPRESS_API_TOKEN=$GENERATED_TOKEN"
-    echo "The app asks for it when you first open it."
+    echo "It is for scripts and API calls. In the browser, sign up and sign in."
   fi
 }
 
