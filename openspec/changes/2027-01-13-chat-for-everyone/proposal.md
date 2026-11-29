@@ -16,9 +16,16 @@ Only the administrator could chat: the agents' tools acted with one stored key, 
 | Agents | No change |
 
 ## Cost
-Everyone spends the one account the server is set up with. A brand with no monthly amount is limited only by the
-conversation cap and the server's monthly amount, if one is set. Set the server's amount before others chat.
+Everyone spends the one account the server is set up with. Decided by the owner (2026-11-29): **each person has a
+monthly limit of $10 when none is set.**
+
+- It covers a person's cost in brands that have no budget of their own, counted together across them. A brand with a
+  budget is held to that budget instead (so an amount an administrator chose is never cut to $10).
+- Administrators have it too. It is changed under AI Assistant → Overview ("Each person"), or
+  `CARDPRESS_AGENT_USER_MONTH_CENTS`; empty or 0 removes it.
+- Alerts at 80 percent and at the limit, as for budgets; the same stop (402) and session limit.
+- Migration 0039 counts this month's earlier cost to each brand's owner.
 
 ## Not in this change
-Per-person budgets or credit (see plans and payments); using a brand one does not own; removing a person's vault when
+A limit that differs from person to person, or credit (see plans and payments); using a brand one does not own; removing a person's vault when
 the account is disabled (its key already stops working).

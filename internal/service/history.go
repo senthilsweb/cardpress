@@ -37,6 +37,15 @@ func (c *Chat) recordUsage(ctx context.Context, convID, messageID, sessionID, pr
 	if u == nil || u.TotalCents < 0 {
 		return nil
 	}
+	// cost in a brand without an amount of its own counts against the person who asked
+	brand, err := brandBudget(ctx, c.db, profileID, c.now())
+	if err != nil {
+		return err
+	}
+	who := ""
+	if brand.MonthCents == 0 {
+		who = person(ctx)
+	}
 	tx, err := c.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
@@ -60,6 +69,12 @@ func (c *Chat) recordUsage(ctx context.Context, convID, messageID, sessionID, pr
 		if _, err := tx.ExecContext(ctx, `INSERT INTO assistant_spend (profile_id, month, cents) VALUES (?, ?, ?)
 			ON CONFLICT (profile_id, month) DO UPDATE SET cents = cents + excluded.cents`, profileID, monthOf(c.now()), added); err != nil {
 			return err
+		}
+		if who != "" {
+			if _, err := tx.ExecContext(ctx, `INSERT INTO person_spend (user_id, month, cents) VALUES (?, ?, ?)
+				ON CONFLICT (user_id, month) DO UPDATE SET cents = cents + excluded.cents`, who, monthOf(c.now()), added); err != nil {
+				return err
+			}
 		}
 	}
 	return tx.Commit()

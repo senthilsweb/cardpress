@@ -71,7 +71,13 @@ func (s *server) putAssistant(w http.ResponseWriter, r *http.Request) {
 	if !s.assistantPerson(w, r) {
 		return
 	}
-	var in service.AssistantSettings
+	// what is not sent stays as it is, so a caller that knows only one amount does not remove the other
+	now, err := s.Chat.Assistant(r.Context())
+	if err != nil {
+		fail(w, r, err)
+		return
+	}
+	in := now.Settings
 	if !decode(w, r, &in) {
 		return
 	}

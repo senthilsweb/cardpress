@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Pane } from "@/components/ui/pane";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api, type ApiInfo } from "@/lib/api";
-import { amountCents, amountText, MAX_SERVER_MONTH_CENTS, roleName, tierRoles, type AssistantView, type Tier } from "@/lib/brandAssistant";
+import { amountCents, amountText, MAX_MONTH_CENTS, MAX_SERVER_MONTH_CENTS, roleName, tierRoles, type AssistantView, type Tier } from "@/lib/brandAssistant";
 import { BudgetBar } from "./BudgetBar";
 import { attempt, FormSection, reason, SaveBar } from "./form";
 import { useUnsaved } from "./guard";
@@ -18,6 +18,7 @@ export function AssistantSettings() {
   const [data, setData] = useState<AssistantView | null>(null);
   // the amount as typed; null while it is what was saved
   const [amount, setAmount] = useState<string | null>(null);
+  const [own, setOwn] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,12 +30,15 @@ export function AssistantSettings() {
   useEffect(load, [load]);
 
   const cents = data ? (amount === null ? data.settings.monthCents : amountCents(amount)) : 0;
-  const dirty = !!data && !Object.is(cents, data.settings.monthCents);
+  const each = data ? (own === null ? data.settings.personCents : amountCents(own)) : 0;
+  const dirty = !!data && (!Object.is(cents, data.settings.monthCents) || !Object.is(each, data.settings.personCents));
   useUnsaved(dirty);
-  const problem = dirty && (!Number.isInteger(cents) || cents < 0 || cents > MAX_SERVER_MONTH_CENTS) ? `Monthly budget: up to ${MAX_SERVER_MONTH_CENTS / 100}, or empty for none.` : null;
+  const problem = !dirty ? null
+    : !Number.isInteger(cents) || cents < 0 || cents > MAX_SERVER_MONTH_CENTS ? `Monthly budget: up to ${MAX_SERVER_MONTH_CENTS / 100}, or empty for none.`
+      : !Number.isInteger(each) || each < 0 || each > MAX_MONTH_CENTS ? `Each person: up to ${MAX_MONTH_CENTS / 100}, or empty for no limit.` : null;
   const change = async (work: () => Promise<AssistantView>, done: string, failed: string) => {
     setBusy(true);
-    const why = await attempt(async () => { setData(await work()); setAmount(null); }, done, failed);
+    const why = await attempt(async () => { setData(await work()); setAmount(null); setOwn(null); }, done, failed);
     setError(why ?? null); setBusy(false);
   };
   const agent = info?.agent;
@@ -42,8 +46,8 @@ export function AssistantSettings() {
   return (
     <Pane footer={data ? (
       <SaveBar dirty={dirty} busy={busy} problem={problem ?? error}
-        onSave={() => { if (!problem) void change(() => api.saveAssistant({ monthCents: cents }), "Assistant saved", "Assistant not saved"); }}
-        onCancel={() => { setAmount(null); setError(null); }}
+        onSave={() => { if (!problem) void change(() => api.saveAssistant({ monthCents: cents, personCents: each }), "Assistant saved", "Assistant not saved"); }}
+        onCancel={() => { setAmount(null); setOwn(null); setError(null); }}
         extra={data.saved && !dirty ? <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void change(api.resetAssistant, "Defaults restored", "Not restored")}>Use defaults</Button> : undefined} />
     ) : undefined}>
       {error && !data && <p role="alert" className="text-sm text-destructive">{error}</p>}
@@ -65,6 +69,12 @@ export function AssistantSettings() {
             <div className="space-y-1.5">
               <Label htmlFor="as-month">Monthly budget (USD)</Label>
               <Input id="as-month" inputMode="decimal" className="w-40" placeholder="None" value={amount ?? amountText(data.settings.monthCents)} onChange={(e) => { setError(null); setAmount(e.target.value); }} />
+            </div>
+          </FormSection>
+          <FormSection title="Each person" about="What one person may cost in a calendar month, across their brands that have no budget of their own.">
+            <div className="space-y-1.5">
+              <Label htmlFor="as-person">Monthly limit (USD)</Label>
+              <Input id="as-person" inputMode="decimal" className="w-40" placeholder="No limit" value={own ?? amountText(data.settings.personCents)} onChange={(e) => { setError(null); setOwn(e.target.value); }} />
             </div>
           </FormSection>
           <FormSection title="Tiers" about="Which model does what. A brand's tier is chosen under Brand assistant.">

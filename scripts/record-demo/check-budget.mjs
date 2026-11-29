@@ -44,13 +44,14 @@ try {
 
   // the server's own amount
   await page.goto(`${BASE}/settings/assistant/`);
+  if (await page.getByLabel("Monthly limit (USD)").inputValue() !== "10") problems.push("each person does not start at $10");
   await page.getByLabel("Monthly budget (USD)").fill("50");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await page.getByText("Assistant saved").waitFor();
   await page.getByText("$0.10 of $50.00 this month").waitFor();
   await page.screenshot({ path: `${out}/budget-server.png` });
   const server = await api("GET", "/assistant");
-  if (!server.saved || server.settings.monthCents !== 5000) problems.push(`the server's amount: ${JSON.stringify(server)}`);
+  if (!server.saved || server.settings.monthCents !== 5000 || server.settings.personCents !== 1000) problems.push(`the server's amount: ${JSON.stringify(server)}`);
 
   await page.goto(`${BASE}/settings/security/`);
   await page.getByRole("tab", { name: "Log" }).click();

@@ -155,10 +155,13 @@ type Chat struct {
 	// MonthCents is what every brand together may spend in a month, as the server was started; 0 is no amount. An
 	// administrator's saved amount replaces it.
 	MonthCents int
-	db         *sql.DB
-	agent      agent.Client
-	fetch      SourceFetcher
-	now        func() time.Time
+	// PersonCents is what each person may spend in a month in brands without an amount, until an administrator saves
+	// another; 0 is no amount.
+	PersonCents int
+	db          *sql.DB
+	agent       agent.Client
+	fetch       SourceFetcher
+	now         func() time.Time
 
 	mu   sync.Mutex
 	busy map[string]bool

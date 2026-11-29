@@ -152,7 +152,7 @@ func main() {
 		log.Fatal(err)
 	}
 	chat := service.NewChat(db.DB, chatAgent, fetcher)
-	chat.Studio, chat.OwnBrandsOnly, chat.MonthCents = studio, cfg.Agent == "cma", cfg.AgentMonth
+	chat.Studio, chat.OwnBrandsOnly, chat.MonthCents, chat.PersonCents = studio, cfg.Agent == "cma", cfg.AgentMonth, cfg.AgentPerson
 	var keep time.Duration
 	if cfg.SessionCache {
 		keep = service.DefaultSessionCache

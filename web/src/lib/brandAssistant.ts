@@ -13,7 +13,7 @@ export interface Tier { id: string; name: string; about?: string; offered: boole
 export interface BudgetStatus { month: string; monthCents: number; spentCents: number; alertPercent?: number; level?: "alert" | "used" }
 export interface BrandAssistantView { settings: BrandAssistant; defaults: BrandAssistant; saved: boolean; tiers: Tier[]; tierGone?: string; budget: BudgetStatus }
 /** The server's own rules for the assistant, across every brand. */
-export interface AssistantSettings { monthCents: number }
+export interface AssistantSettings { monthCents: number; /** Each person's monthly amount for brands without one; 0 is none. */ personCents: number }
 export interface AssistantView { settings: AssistantSettings; defaults: AssistantSettings; saved: boolean; budget: BudgetStatus; tiers: Tier[] }
 export const MAX_SERVER_MONTH_CENTS = 10000000;
 
