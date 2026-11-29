@@ -1,20 +1,23 @@
 # Plans and payments
 
-**Status:** first sketched on 2026-11-28; rewritten the same day with the owner's plan design. A proposal for
-discussion: nothing is built, and no bolts are planned until the questions at the end are answered.
+**Status:** first sketched on 2026-11-28; rewritten the same day with the owner's plan design, and agreed by the owner
+except for what "Still open" lists. Nothing is built.
 
 ## The owner's design
-Two plans, per brand. Stripe takes the money; every screen is CardPress's own.
+Plans are per brand. Stripe takes the money; every screen is CardPress's own.
 
-| | Free | Premium |
-|---|---|---|
-| Price | none | a monthly subscription (amount to decide) |
-| Designing, publishing, scheduling | unlimited | unlimited |
-| Posts and articles | unlimited | unlimited |
-| Media library | no | yes |
-| Assistant credit | $2, given once | bought when needed: what is paid is loaded as credit |
-| Models | fixed: Haiku for every role | Standard or Strong, chosen under Brand assistant |
-| Writing guides, checks | defaults only | the brand's own |
+| | Free | Starter | A larger plan (perhaps) |
+|---|---|---|---|
+| Price | none | $9 a month | to decide |
+| Designing, publishing, scheduling | unlimited | unlimited | unlimited |
+| Posts and articles | unlimited | unlimited | unlimited |
+| Media library | no; a picture can still be put on a card | yes, up to a storage limit | yes, a larger limit |
+| Assistant credit | $2, given once | bought when needed: what is paid is loaded as credit | the same |
+| Models | fixed: Haiku for every role | Standard or Strong | the same |
+| Writing guides, checks | defaults only | the brand's own | the same |
+
+**Self-hosted.** Running CardPress on your own server is always free and has no plans or limits. The assistant is not
+part of that: a self-hosted server has none unless its owner sets one up on their own account and pays for it there.
 
 The assistant's cost is counted at list price against the brand's credit, as the budget already does. All brands use one
 API key; a brand's credit is only a number in CardPress.
@@ -36,7 +39,21 @@ API key; a brand's credit is only a number in CardPress.
   brand they make.
 - **Tax.** Worked out and collected by Stripe Tax, shown as its own line; never part of the credit.
 
-## Suggested controls
+## Storage
+Each plan has a storage limit for a brand's library, held in the `plans` table. The library shows what is used as a bar;
+an upload that would pass the limit is refused with the reason; nothing is deleted when a plan gets smaller, but nothing
+can be added until the brand is under its limit.
+
+| Plan | Library (to confirm) | Largest file |
+|---|---|---|
+| Free | none | card pictures only, as today |
+| Starter | 1 GB | 10 MB, as today |
+| Larger | 10 GB | 10 MB |
+
+Files are kept in the database today, on a 1 GB volume. Before storage is sold, files have to move to object storage,
+or the volume has to grow with the customers. This is a piece of work of its own.
+
+## Controls
 | Control | Why |
 |---|---|
 | Low-credit notice at a share the owner sets, in the chat and on the dashboard | No surprise stop mid-work (the alert exists) |
@@ -63,8 +80,8 @@ Everything is under **Settings → Billing**, and looks like the rest of CardPre
 | Invoices | Every subscription invoice and credit receipt: date, number, amount, tax, status, Download PDF |
 | Usage | What the credit was spent on: by day and by conversation, with the model tier; Download CSV |
 
-**Invoices.** CardPress makes the PDF itself, from what Stripe confirms: our logo and details as the seller, the brand's
-logo and billing details as the buyer, a number in our own series, the lines, the tax as Stripe worked it out, and the
+**Invoices.** CardPress makes the PDF itself, from what Stripe confirms: our logo and details as the seller, the buyer's
+billing details as text (no logo of theirs), a number in our own series, the lines, the tax as Stripe worked it out, and the
 payment's reference. The Stripe record stays the legal source; ours is its presentation.
 
 **For administrators:** Settings → Administration → Billing: plans (from the table), each brand's plan and balance,
@@ -80,18 +97,43 @@ payments, and credit changes.
 4. **Stripe account**, with Tax switched on, and the countries to sell in.
 5. **Self-hosted servers** have no plans: with no Stripe keys, Billing does not appear and nothing is limited.
 
-## Questions for the owner
-1. **Is credit loaded one for one?** Stripe keeps about 2.9% and 30 cents of each payment, so $10 loaded for $10 paid
-   costs us about 59 cents. Either the subscription is priced to cover it, or a top-up shows a small service fee, or the
-   smallest top-up is $10. Proposed: one for one, smallest top-up $10, covered by the subscription.
-2. **The Premium price.** It has to cover hosting and the fees above. For discussion: $9 a month.
-3. **The free $2: once, or every month?** Proposed: once.
-4. **Does Premium include any credit?** Proposed: no; the first top-up is offered with the upgrade.
-5. **Media on Free.** With no library, may a Free brand still put its own picture on a card? Proposed: yes, kept in the
-   card only (as before the library existed).
-6. **Currency and countries** to start with. Proposed: USD; the countries decide the tax registration.
-7. **Who is the seller** on the invoice, and the refund rule for a subscription. Credit is not refunded.
+## Public pages
+Needed before anything is sold, linked from the footer, the sign-up page and the buy screens.
+
+| Page | What it covers |
+|---|---|
+| Pricing | The plans, what each includes, how credit works |
+| FAQ | Plans, credit, what the assistant costs, cancelling, data, self-hosting |
+| Terms of service | The agreement, acceptable use, payment, cancelling, liability |
+| Privacy policy | What is kept, why, for how long, who processes it (hosting, Stripe, the model provider), people's rights |
+| Cookie policy | The cookies used. Today there is one, for signing in; Stripe adds its own on payment screens |
+| Refund policy | Subscriptions and credit |
+| Legal notice | The seller's name, address and registration |
+
+Sign-up and the first purchase record that the terms and the privacy policy were accepted, with their version and the
+time. The texts can be drafted here from what the app really does; they need a lawyer's review before they are
+published, and the seller's details.
+
+## Decided (owner, 2026-11-28)
+- Credit is loaded one for one; the smallest top-up is $10; the subscription covers the payment fees.
+- Starter is $9 a month. A larger plan may follow.
+- The free $2 is given once, to a person, not to each brand.
+- A plan includes no credit; the first top-up is offered with the upgrade.
+- A Free brand can still put its own picture on a card.
+- Invoices carry our logo, and the buyer's details as text.
+- Self-hosting is always free; the assistant is not included in it.
+
+## Still open
+1. **The seller**: the name, address and registration on invoices and legal pages. Not decided yet; it blocks the Stripe
+   account, tax registration and every legal page.
+2. **The larger plan**: whether there is one, its price and what sets it apart (proposed: storage, and more brands or
+   people later).
+3. **Storage limits** for each plan, and where files are kept.
+4. **Currency and countries** at the start (proposed: USD; the countries follow the seller).
+5. **The assistant on self-hosted servers.** The agent files are public under an open licence today, so anyone can run
+   them on their own account. If they are to be part of the paid service only, that is a licensing decision.
 
 ## Order of work, once agreed
-Chat for everyone; plans and permissions by plan; the credit ledger; Stripe subscription and webhooks; buying credit;
-Billing screens; invoices; the administrator's screens. Each as a bolt, tried in Stripe's test mode first.
+Chat for everyone; plans and permissions by plan; storage limits (and where files are kept); the credit ledger; Stripe
+subscription and webhooks; buying credit; Billing screens; invoices; the administrator's screens; the public pages.
+Each as a bolt, tried in Stripe's test mode first. The first three need no seller and can start now.
