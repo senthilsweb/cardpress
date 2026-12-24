@@ -52,6 +52,10 @@ const seasonalPalettes: Palette[] = [
   p("festival-night", "Festival night", "#1c0f33", "#3d1a52", "#f59e0b", "#fdf4e3", "#fbbf24"),
   p("midnight-gold", "Midnight gold", "#070b1a", "#131d3d", "#d4a52c", "#f6f3ea", "#f1cf6b"),
   p("lunar-red", "Lunar red", "#8e0f16", "#5c070c", "#f2b632", "#fff3da", "#ffd873"),
+  p("christmas-cream", "Christmas cream", "#fbf5ea", "#ecdcc2", "#1f6b45", "#1f2a22", "#a81e28"),
+  p("evergreen", "Evergreen", "#0c2a1f", "#174636", "#d9a93a", "#f7f1e1", "#f0cf7a"),
+  p("winter-night", "Winter night", "#0d1b33", "#234064", "#8cc4ea", "#f2f7fc", "#cfe6f7"),
+  p("champagne", "Champagne", "#fbf6ea", "#ecdcb6", "#b8862b", "#2a2113", "#8a5f12"),
 ];
 
 /** Standard theme: every palette is available to every profile. */

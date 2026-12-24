@@ -17,7 +17,7 @@ describe("backgrounds", () => {
   });
 
   it("has variations for each occasion", () => {
-    expect(seasonal.map((g) => g.group)).toEqual(["Thanksgiving", "Diwali", "New Year", "Chinese New Year"]);
+    expect(seasonal.map((g) => g.group)).toEqual(["Thanksgiving", "Diwali", "Christmas", "New Year", "Chinese New Year"]);
     for (const g of seasonal) expect(g.items.length).toBeGreaterThanOrEqual(3);
   });
 
@@ -41,7 +41,9 @@ describe("backgrounds", () => {
 
 describe("framing art", () => {
   it("is offered for greetings and draws at every size", () => {
-    expect(bgById("harvest-frame").frames).toBe(true);
-    for (const [W, H] of [[1200, 1200], [1080, 1920], [1200, 627]]) expect(draw("harvest-frame", W, H, 3)).not.toMatch(/NaN|undefined|Infinity/);
+    for (const id of ["harvest-frame", "christmas-frame", "newyear-toast"]) {
+      expect(bgById(id).frames, id).toBe(true);
+      for (const [W, H] of [[1200, 1200], [1080, 1920], [1200, 627]]) expect(draw(id, W, H, 3), id).not.toMatch(/NaN|undefined|Infinity/);
+    }
   });
 });

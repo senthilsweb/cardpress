@@ -26,7 +26,7 @@ export default def;
 |---|---|
 | `id` | Saved on the card. Letters, digits, `.`, `_`, `-`, up to 64. Not `none`. Renaming it puts the heart flourish on cards that used it |
 | `name` | Shown under the preview |
-| `occasions` | Background groups it suits (`Thanksgiving`, `Diwali`, `New Year`, `Chinese New Year`): listed first for such a card |
+| `occasions` | Background groups it suits (`Thanksgiving`, `Diwali`, `Christmas`, `New Year`, `Chinese New Year`): listed first for such a card |
 | `render` | SVG elements in a **270 × 30** box. Draw only in `colour`, which follows the card's palette |
 
 Files whose name starts with `_` are ignored, and the number in front sets the order. Draw the art yourself, or use art whose licence allows it to be shared.

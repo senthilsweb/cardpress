@@ -77,3 +77,4 @@ Recorded as each bolt completes, from 2026-11-27. The changes between the table 
 | Chat for everyone | The assistant acts as whoever is chatting: a vault and a key for each person | [chat-for-everyone](https://github.com/senthilsweb/cardpress/tree/main/openspec/changes/2027-01-13-chat-for-everyone) |
 | Chat for everyone | Editors and writers use the chat in their own brands | [chat-for-everyone](https://github.com/senthilsweb/cardpress/tree/main/openspec/changes/2027-01-13-chat-for-everyone) |
 | Chat for everyone | Each person's limit: $10 a month across brands without a budget | [chat-for-everyone](https://github.com/senthilsweb/cardpress/tree/main/openspec/changes/2027-01-13-chat-for-everyone) |
+| Seasonal designs | Christmas backgrounds, more New Year backgrounds, two ornaments and four palettes | [christmas-new-year](https://github.com/senthilsweb/cardpress/tree/main/openspec/changes/2027-01-15-christmas-new-year) |
