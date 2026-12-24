@@ -93,6 +93,7 @@ The owner also has issues from basic testing to report, for a bug fix bolt.
 | [`2027-01-08-plans-and-payments`](changes/2027-01-08-plans-and-payments/proposal.md) | Plans and payments | Agreed except what is still open; not built | |
 | [`2027-01-12-media-ownership`](changes/2027-01-12-media-ownership/proposal.md) | A shared media library | Proposal; not built | |
 | [`2027-01-13-chat-for-everyone`](changes/2027-01-13-chat-for-everyone/proposal.md) | The chat for editors and writers, acting as themselves; $10 a month for each person | `v0.10.0` | a real message from a non-admin |
+| [`2027-01-15-christmas-new-year`](changes/2027-01-15-christmas-new-year/proposal.md) | Christmas and more New Year designs | Built and tested; release open | 2 |
 
 ## Open tasks
 Older items include checks against real accounts that cost money or post publicly: ask before running them.

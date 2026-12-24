@@ -82,7 +82,8 @@ There is no tool to publish, schedule, approve, delete a draft, change how a car
 - **Backgrounds, seasonal greetings**:
   - Thanksgiving: Harvest frame, Maple weave, Maple line art, Falling leaves.
   - Diwali: Diyas, Rangoli, Marigold garlands.
-  - New Year: Fireworks, Confetti, Midnight clock.
+  - Christmas: Evergreen frame, Hanging baubles, Christmas tree, Snowy village.
+  - New Year: Champagne toast, Fireworks, Confetti, Midnight clock, City skyline, Balloons.
   - Chinese New Year: Red lanterns, Plum blossom, Lucky clouds.
 
 ## Sizes
