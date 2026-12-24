@@ -8,6 +8,6 @@
 - [x] Check at wide, square and story sizes, on light, dark and red palettes
 
 ## Release
-- [ ] Owner's test
+- [x] Owner's test (2026-12-24)
 - [ ] Merge and release
 - [ ] Deploy
