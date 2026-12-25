@@ -4,7 +4,7 @@ import { ORNAMENTS, ornamentOf, ornamentsFor } from "./ornaments";
 
 describe("ornaments", () => {
   it("picks up the starter set, each once, with the heart first", () => {
-    expect(ORNAMENTS.map((o) => o.id)).toEqual(["heart", "divider", "leaf", "diya", "sparkles", "blossom", "holly", "snowflake"]);
+    expect(ORNAMENTS.map((o) => o.id)).toEqual(["heart", "divider", "leaf", "diya", "sparkles", "blossom", "holly", "snowflake", "bells", "canes"]);
   });
 
   it("leaves older cards as they were", () => {
@@ -21,7 +21,7 @@ describe("ornaments", () => {
 
   it("lists the occasion's ornaments first and keeps the rest", () => {
     expect(ornamentsFor("Diwali").slice(0, 2).map((o) => o.id)).toEqual(["diya", "sparkles"]);
-    expect(ornamentsFor("Christmas").slice(0, 2).map((o) => o.id)).toEqual(["holly", "snowflake"]);
+    expect(ornamentsFor("Christmas").slice(0, 4).map((o) => o.id)).toEqual(["holly", "snowflake", "bells", "canes"]);
     expect(ornamentsFor("Diwali")).toHaveLength(ORNAMENTS.length);
     expect(ornamentsFor()).toEqual(ORNAMENTS);
   });

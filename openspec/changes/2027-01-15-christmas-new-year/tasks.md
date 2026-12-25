@@ -9,5 +9,5 @@
 
 ## Release
 - [x] Owner's test (2026-12-24)
-- [ ] Merge and release
-- [ ] Deploy
+- [x] Merge and release (`v0.11.0`)
+- [x] Deploy (2026-12-24)

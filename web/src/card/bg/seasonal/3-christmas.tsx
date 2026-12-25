@@ -4,9 +4,9 @@ import { isDark, mix } from "@/lib/color";
 import { between, type Rng } from "@/lib/rng";
 import { f, SEASONAL, tone, tones } from "./_kit";
 
-const FIR = ["#1f5c3a", "#2f7d4f", "#4c9a68"];
+export const FIR = ["#1f5c3a", "#2f7d4f", "#4c9a68"];
 const RED = "#c0202b", GOLD = "#dca62f", CREAM = "#f6ead0";
-const BAUBLES = [RED, GOLD, "#2f7d4f", CREAM];
+export const BAUBLES = [RED, GOLD, "#2f7d4f", CREAM];
 
 /** The needles of a fir twig 100 units long, from its stem at 0,0 to its tip at 100,0. */
 function needles(rng: Rng, long: number): string {
@@ -22,7 +22,7 @@ function needles(rng: Rng, long: number): string {
 }
 
 /** A fir twig: dark needles underneath, lighter ones on top. */
-function Twig({ x, y, size, turn, colours, rng }: { x: number; y: number; size: number; turn: number; colours: string[]; rng: Rng }) {
+export function Twig({ x, y, size, turn, colours, rng }: { x: number; y: number; size: number; turn: number; colours: string[]; rng: Rng }) {
   return (
     <g transform={`translate(${f(x)} ${f(y)}) rotate(${f(turn)}) scale(${(size / 100).toFixed(3)})`} fill="none" strokeLinecap="round">
       <path d={needles(rng, 27)} stroke={colours[0]} strokeWidth={3.4} />
@@ -34,7 +34,7 @@ function Twig({ x, y, size, turn, colours, rng }: { x: number; y: number; size: 
 }
 
 /** A glass ball of radius r hanging from its cap; x,y is its centre. */
-function Bauble({ x, y, r, fill, trim, style }: { x: number; y: number; r: number; fill: string; trim: string; style: number }) {
+export function Bauble({ x, y, r, fill, trim, style }: { x: number; y: number; r: number; fill: string; trim: string; style: number }) {
   const s = r / 20;
   return (
     <g transform={`translate(${f(x)} ${f(y)}) scale(${s.toFixed(3)})`}>
@@ -53,7 +53,7 @@ function Bauble({ x, y, r, fill, trim, style }: { x: number; y: number; r: numbe
 
 /** Two holly leaves and three berries, about 60 units wide, centred on the berries. */
 const HOLLY = "M0,0 Q4,-4 5,-10 Q10,-6 14,-13 Q18,-6 24,-10 Q26,-4 36,0 Q26,4 24,10 Q18,6 14,13 Q10,6 5,10 Q4,4 0,0 Z";
-function Holly({ x, y, size, turn, leaf, vein, berry }: { x: number; y: number; size: number; turn: number; leaf: string; vein: string; berry: string }) {
+export function Holly({ x, y, size, turn, leaf, vein, berry }: { x: number; y: number; size: number; turn: number; leaf: string; vein: string; berry: string }) {
   return (
     <g transform={`translate(${f(x)} ${f(y)}) rotate(${f(turn)}) scale(${(size / 60).toFixed(3)})`}>
       {[-24, 204].map((a) => (
@@ -73,7 +73,7 @@ function Holly({ x, y, size, turn, leaf, vein, berry }: { x: number; y: number; 
 }
 
 /** A wrapped present standing on x (its middle), y. */
-function Gift({ x, y, w, h, paper, ribbon }: { x: number; y: number; w: number; h: number; paper: string; ribbon: string }) {
+export function Gift({ x, y, w, h, paper, ribbon }: { x: number; y: number; w: number; h: number; paper: string; ribbon: string }) {
   const b = Math.min(w, h) * 0.3, top = y - h;
   return (
     <g>
@@ -106,7 +106,7 @@ function Candle({ x, y, w, h, wax, glow }: { x: number; y: number; w: number; h:
   );
 }
 
-const Glow = ({ id, colour, strength }: { id: string; colour: string; strength: number }) => (
+export const Glow = ({ id, colour, strength }: { id: string; colour: string; strength: number }) => (
   <defs>
     <radialGradient id={id}>
       <stop offset="0" stopColor={colour} stopOpacity={strength} />
@@ -116,7 +116,7 @@ const Glow = ({ id, colour, strength }: { id: string; colour: string; strength: 
 );
 
 /** One six-armed flake, as a path to stroke. `kind` picks how its arms branch. */
-function flake(x: number, y: number, r: number, turn: number, kind: number): string {
+export function flake(x: number, y: number, r: number, turn: number, kind: number): string {
   let d = "";
   for (let i = 0; i < 6; i++) {
     const a = ((turn + i * 60) * Math.PI) / 180;
@@ -358,7 +358,7 @@ function village(c: BgCtx) {
   );
 }
 
-const theme = { category: SEASONAL, group: "Christmas", dense: true, palette: "evergreen", keywords: ["xmas", "merry christmas", "season's greetings", "happy holidays", "noel", "winter", "greeting"] };
+export const theme = { category: SEASONAL, group: "Christmas", dense: true, palette: "evergreen", keywords: ["xmas", "merry christmas", "season's greetings", "happy holidays", "noel", "winter", "greeting"] };
 const defs: BackgroundDef[] = [
   { id: "christmas-frame", name: "Evergreen frame", hint: "Fir, baubles and presents, clear middle", render: evergreen, ...theme, frames: true, palette: "christmas-cream", keywords: [...theme.keywords, "holly", "candle", "gift"] },
   { id: "christmas-baubles", name: "Hanging baubles", hint: "Glass balls on gold ribbons", render: baubles, ...theme, keywords: [...theme.keywords, "ornaments"] },
