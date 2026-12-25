@@ -1,6 +1,6 @@
 # Changes: where things stand
 
-As of 2026-12-24. Latest release, deployed: **`v0.11.0`**. "Released" means in a release or in the code deployed before versions
+As of 2026-12-24. Latest release, deployed: **`v0.12.0`**. "Released" means in a release or in the code deployed before versions
 began (`v0.2.0`). Each change's `tasks.md` is the record; this page repeats what is open there.
 
 ## Next
@@ -94,7 +94,7 @@ The owner also has issues from basic testing to report, for a bug fix bolt.
 | [`2027-01-12-media-ownership`](changes/2027-01-12-media-ownership/proposal.md) | A shared media library | Proposal; not built | |
 | [`2027-01-13-chat-for-everyone`](changes/2027-01-13-chat-for-everyone/proposal.md) | The chat for editors and writers, acting as themselves; $10 a month for each person | `v0.10.0` | a real message from a non-admin |
 | [`2027-01-15-christmas-new-year`](changes/2027-01-15-christmas-new-year/proposal.md) | Christmas and more New Year designs | `v0.11.0` |  |
-| [`2027-01-16-christmas-red`](changes/2027-01-16-christmas-red/proposal.md) | Red Christmas designs | Approved; release open | 2 |
+| [`2027-01-16-christmas-red`](changes/2027-01-16-christmas-red/proposal.md) | Red Christmas designs | `v0.12.0` |  |
 
 ## Open tasks
 Older items include checks against real accounts that cost money or post publicly: ask before running them.

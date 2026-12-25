@@ -8,5 +8,5 @@
 
 ## Release
 - [x] Approved by the owner after a local test build (2026-12-24)
-- [ ] Merge and release
-- [ ] Deploy
+- [x] Merge and release (`v0.12.0`)
+- [x] Deploy (2026-12-24)
