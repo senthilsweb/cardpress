@@ -7,6 +7,6 @@
 - [x] Check at wide, square and story sizes, and in the studio
 
 ## Release
-- [ ] Owner's test
+- [x] Approved by the owner after a local test build (2026-12-24)
 - [ ] Merge and release
 - [ ] Deploy

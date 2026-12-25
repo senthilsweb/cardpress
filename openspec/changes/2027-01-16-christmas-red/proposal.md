@@ -1,6 +1,6 @@
 # Red Christmas designs
 
-**Status:** built; waiting for the owner's test. Not released. Follows `2027-01-15-christmas-new-year`.
+**Status:** approved by the owner on 2026-12-24; being released. Follows `2027-01-15-christmas-new-year`.
 
 ## Why
 Asked for by the owner on 2026-12-24, after `v0.11.0`: more Christmas backgrounds, and red ones.
