@@ -21,6 +21,12 @@ describe("backgrounds", () => {
     for (const g of seasonal) expect(g.items.length).toBeGreaterThanOrEqual(3);
   });
 
+  it("has red Christmas cards, each on a red palette or with red art", () => {
+    const red = seasonal.find((g) => g.group === "Christmas")!.items.filter((b) => b.keywords?.includes("red"));
+    expect(red.length).toBeGreaterThanOrEqual(5);
+    expect(red.filter((b) => b.palette === "christmas-red").length).toBeGreaterThanOrEqual(4);
+  });
+
   it("uses each id once", () => {
     const ids = BACKGROUNDS.map((b) => b.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -41,7 +47,7 @@ describe("backgrounds", () => {
 
 describe("framing art", () => {
   it("is offered for greetings and draws at every size", () => {
-    for (const id of ["harvest-frame", "christmas-frame", "newyear-toast"]) {
+    for (const id of ["harvest-frame", "christmas-frame", "christmas-gift", "christmas-canes", "christmas-knit", "christmas-poinsettia", "newyear-toast"]) {
       expect(bgById(id).frames, id).toBe(true);
       for (const [W, H] of [[1200, 1200], [1080, 1920], [1200, 627]]) expect(draw(id, W, H, 3), id).not.toMatch(/NaN|undefined|Infinity/);
     }

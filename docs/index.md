@@ -10,7 +10,7 @@ Using CardPress rather than running it? See the **User guide** inside the app, a
 
 ## What it does
 
-- **Design cards** in your own brand: keep several brands, each with its own name, logo, fonts and media library, with 37 colour sets, 7 layouts, 32 backgrounds drawn in code, and 10 sizes for LinkedIn, X, Instagram and Facebook. See [Workspace](workspace.md), [Palettes](palettes.md), [Fonts](fonts.md) and [Adding backgrounds](adding-backgrounds.md).
+- **Design cards** in your own brand: keep several brands, each with its own name, logo, fonts and media library, with 39 colour sets, 7 layouts, 38 backgrounds drawn in code, and 10 sizes for LinkedIn, X, Instagram and Facebook. See [Workspace](workspace.md), [Palettes](palettes.md), [Fonts](fonts.md) and [Adding backgrounds](adding-backgrounds.md).
 - **Write posts and articles** in a rich-text editor, with hashtags, alt text and a preview of the LinkedIn feed. See [Post authoring](post-authoring.md).
 - **Draft with an assistant**: say what to write, or give it a web address or a file, and it writes a post, article or greeting into a draft. You pick from its options, then save or undo. A brand can have its own writing guide and monthly budget, and first drafts are scored. It cannot publish. See [Chat](chat.md) and [Claude Managed Agent](cma-agent.md).
 - **Attach your own files**: your own image, several images, a PDF or a video from a public address in place of the card, with feed previews that follow what each network accepts. See [Publishing](publishing.md#your-own-images-or-pdf-in-place-of-the-card).
