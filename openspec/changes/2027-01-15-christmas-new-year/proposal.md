@@ -1,6 +1,6 @@
 # Christmas and more New Year designs
 
-**Status:** built and tested by the owner. Not released. Follows `2026-12-13-background-categories`.
+**Status:** released and deployed in `v0.11.0` (2026-12-24). Follows `2026-12-13-background-categories`.
 
 ## Why
 The seasonal greetings have no Christmas, and none of the New Year art leaves the middle clear for a greeting's words.
