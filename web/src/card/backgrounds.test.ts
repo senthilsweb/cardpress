@@ -47,7 +47,7 @@ describe("backgrounds", () => {
 
 describe("framing art", () => {
   it("is offered for greetings and draws at every size", () => {
-    for (const id of ["harvest-frame", "christmas-frame", "christmas-gift", "christmas-canes", "christmas-knit", "christmas-poinsettia", "newyear-toast"]) {
+    for (const id of ["harvest-frame", "christmas-frame", "christmas-gift", "christmas-canes", "christmas-knit", "christmas-poinsettia", "christmas-street", "christmas-truck", "christmas-stockings", "christmas-paper", "christmas-stripes", "newyear-toast"]) {
       expect(bgById(id).frames, id).toBe(true);
       for (const [W, H] of [[1200, 1200], [1080, 1920], [1200, 627]]) expect(draw(id, W, H, 3), id).not.toMatch(/NaN|undefined|Infinity/);
     }

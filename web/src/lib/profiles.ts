@@ -56,6 +56,8 @@ const seasonalPalettes: Palette[] = [
   p("evergreen", "Evergreen", "#0c2a1f", "#174636", "#d9a93a", "#f7f1e1", "#f0cf7a"),
   p("christmas-red", "Christmas red", "#a5131f", "#6f0a14", "#f0bf4c", "#fff6e6", "#ffdf8e"),
   p("berry-snow", "Berry and snow", "#7a0f22", "#4d0815", "#f3c9c4", "#ffffff", "#ffe9e4"),
+  p("snow-red", "Snow and red", "#fffdfa", "#f6e3e0", "#c4161c", "#17402a", "#c4161c"),
+  p("red-white", "Red and white", "#bd141d", "#860b13", "#ffffff", "#ffffff", "#ffffff"),
   p("winter-night", "Winter night", "#0d1b33", "#234064", "#8cc4ea", "#f2f7fc", "#cfe6f7"),
   p("champagne", "Champagne", "#fbf6ea", "#ecdcb6", "#b8862b", "#2a2113", "#8a5f12"),
 ];

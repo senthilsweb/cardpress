@@ -17,6 +17,7 @@ describe("background search", () => {
     expect(ids("lunar")).toContain("lunar-lanterns");
     for (const q of ["christmas", "xmas", "happy holidays"]) expect(ids(q)).toEqual(expect.arrayContaining(["christmas-frame", "christmas-tree", "christmas-gift", "christmas-lights"]));
     expect(ids("christmas red")).toContain("christmas-gift");
+    expect(ids("red and white")).toContain("christmas-street");
     expect(ids("santa")).toEqual(["christmas-sleigh"]);
     expect(ids("champagne")).toEqual(["newyear-toast"]);
     expect(ids("diwali lamps")).toContain("diwali-diyas");

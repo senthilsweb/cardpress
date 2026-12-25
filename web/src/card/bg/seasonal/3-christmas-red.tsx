@@ -8,12 +8,12 @@ import { f, tone, tones } from "./_kit";
 
 const RED = "#c0202b", GOLD = "#e3b04b", CREAM = "#fdf3df";
 
-const redCard = (p: Palette) => {
+export const redCard = (p: Palette) => {
   const [r, g, b] = hexToRgb(p.base);
   return r > 90 && r > g * 2 && r > b * 2;
 };
 /** Red that shows on the card: on a red one, a brighter shade. */
-const reds = (p: Palette) => (redCard(p) ? "#d9303a" : tone(p, RED));
+export const reds = (p: Palette) => (redCard(p) ? "#d9303a" : tone(p, RED));
 
 /** A present seen from above: gold ribbon down one side and across the foot, with a large bow. The middle stays clear. */
 function wrap(c: BgCtx) {

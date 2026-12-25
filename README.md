@@ -24,7 +24,7 @@
 ## What it does
 
 - **Brands**: keep several brands in one install, each with its own look, drafts, queue and accounts.
-- **Cards**: a brand profile with 39 colour sets, 7 layouts, 38 backgrounds drawn in code, and 10 sizes for LinkedIn, X, Instagram and Facebook. Export a PNG, copy it, or download every size as a zip.
+- **Cards**: a brand profile with 41 colour sets, 7 layouts, 43 backgrounds drawn in code, and 10 sizes for LinkedIn, X, Instagram and Facebook. Export a PNG, copy it, or download every size as a zip.
 - **Posts**: a rich-text editor with hashtags and alt text, and a full preview of the LinkedIn feed.
 - **Attachments**: send the card, or in its place your own image, up to 10 images, a PDF, or a video from a public `https` address (not uploaded or stored). Feed previews follow what each network accepts.
 - **Assistant**: say what to write, or give it a file or a link, and it writes the post, article or greeting into a draft. You pick from its options, then save or undo. It cannot publish.
