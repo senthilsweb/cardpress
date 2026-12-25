@@ -46,7 +46,7 @@ This uses `fly.turso.toml`: no volume, and the database settings are secrets.
 | `CARDPRESS_API_TOKEN` | `.env`, or an existing Fly secret, or a new random one |
 | `CARDPRESS_SECRET_KEY` | the same rule. It encrypts stored social credentials. **Do not lose it**: without it they cannot be read |
 | `CARDPRESS_AGENT`, `CARDPRESS_AGENT_MANIFEST`, `ANTHROPIC_API_KEY`, `ANTHROPIC_WORKSPACE_ID`, `CARDPRESS_AGENT_BUDGET_CENTS`, `CARDPRESS_AGENT_MONTH_CENTS`, `CARDPRESS_AGENT_USER_MONTH_CENTS`, `CARDPRESS_AGENT_TIMEOUT` | `.env`, if present. See [Claude Managed Agent](cma-agent.md) |
-| `CARDPRESS_PUBLIC_URL` | `.env`, if present. The assistant needs it |
+| `CARDPRESS_PUBLIC_URL`, `CARDPRESS_AGENT_URL` | `.env`, if present. The assistant needs the first; see [Your own domain](#your-own-domain) for the second |
 | `CARDPRESS_ADMIN_EMAIL`, `CARDPRESS_SIGNUP` | `.env`, if present. See [Accounts and roles](accounts.md) |
 | `CARDPRESS_MCP`, `CARDPRESS_MISSED_GRACE`, `CARDPRESS_LINKEDIN_VERSION`, `CARDPRESS_LINKEDIN_API_BASE`, `CARDPRESS_CORS_ORIGINS` | `.env`, if present |
 | `CARDPRESS_DB_URL`, `CARDPRESS_DB_TOKEN` | `.env` (with `--turso`) |
@@ -66,6 +66,21 @@ scripts/deploy-fly.sh backup  --app my-cardpress             # volume snapshot (
 ```
 
 To enable the assistant, set the values in [Claude Managed Agent](cma-agent.md) as Fly secrets or in `.env`, then deploy.
+
+## Your own domain
+
+```bash
+fly certs add cards.example.com -a my-cardpress      # prints the A and AAAA records to add
+fly certs check cards.example.com -a my-cardpress    # until it says the certificate is active
+```
+
+- Add the records at your DNS provider **without a proxy** ("DNS only" in Cloudflare): Fly issues the certificate, and CardPress counts failed sign-ins by the address Fly sees.
+- The `fly.dev` address keeps working. People sign in once on each address.
+- To use the new address in canonical links, previews and the sitemap, set it as `CARDPRESS_PUBLIC_URL`. With the assistant on, keep its address in the same command:
+
+```bash
+fly secrets set -a my-cardpress CARDPRESS_PUBLIC_URL=https://cards.example.com CARDPRESS_AGENT_URL=https://my-cardpress.fly.dev
+```
 
 ## Notes
 

@@ -95,6 +95,7 @@ The owner also has issues from basic testing to report, for a bug fix bolt.
 | [`2027-01-13-chat-for-everyone`](changes/2027-01-13-chat-for-everyone/proposal.md) | The chat for editors and writers, acting as themselves; $10 a month for each person | `v0.10.0` | a real message from a non-admin |
 | [`2027-01-15-christmas-new-year`](changes/2027-01-15-christmas-new-year/proposal.md) | Christmas and more New Year designs | `v0.11.0` |  |
 | [`2027-01-16-christmas-red`](changes/2027-01-16-christmas-red/proposal.md) | Red Christmas designs | `v0.12.0` |  |
+| [`2027-01-17-readers-address`](changes/2027-01-17-readers-address/proposal.md) | A readers' address of its own, beside the assistant's | Built; release open | 2 |
 
 ## Open tasks
 Older items include checks against real accounts that cost money or post publicly: ask before running them.

@@ -387,8 +387,8 @@ func newAgent(ctx context.Context, cfg config.Config) (agent.Client, error) {
 		return nil, err
 	}
 	// the agents write to the studio at the manifest's address, so it has to be this server
-	if cfg.PublicURL == "" || !strings.EqualFold(strings.TrimRight(m.MCPServerURL, "/"), cfg.PublicURL+"/mcp") {
-		return nil, fmt.Errorf("the agents write to %q, which is not this server: set CARDPRESS_PUBLIC_URL to the address they reach it at, or rebuild the manifest", m.MCPServerURL)
+	if cfg.AgentURL == "" || !strings.EqualFold(strings.TrimRight(m.MCPServerURL, "/"), cfg.AgentURL+"/mcp") {
+		return nil, fmt.Errorf("the agents write to %q, which is not this server: set CARDPRESS_AGENT_URL to the address they reach it at, or rebuild the manifest", m.MCPServerURL)
 	}
 	log.Printf("assistant: Claude agent %s; it reaches the studio at %s", m.AgentID, m.MCPServerURL)
 	return cma.New(cma.Config{Manifest: m, BudgetCents: cfg.AgentBudget, WorkspaceID: cfg.AgentWorkspace}, cfg.AgentTimeout)

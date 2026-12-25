@@ -153,5 +153,20 @@ func TestPublicURLForThePublicPages(t *testing.T) {
 		if c.Validate() == nil {
 			t.Errorf("%q should be refused", bad)
 		}
+		c, _ = Load(nil, env(map[string]string{"CARDPRESS_AGENT_URL": bad}))
+		if c.Validate() == nil {
+			t.Errorf("%q should be refused for the agents", bad)
+		}
+	}
+}
+
+func TestAgentURLIsThePublicOneUnlessSet(t *testing.T) {
+	c, _ := Load(nil, env(map[string]string{"CARDPRESS_PUBLIC_URL": "https://example.com/"}))
+	if c.AgentURL != "https://example.com" {
+		t.Fatalf("got %q", c.AgentURL)
+	}
+	c, _ = Load(nil, env(map[string]string{"CARDPRESS_PUBLIC_URL": "https://example.com", "CARDPRESS_AGENT_URL": "https://app.example.net/"}))
+	if c.PublicURL != "https://example.com" || c.AgentURL != "https://app.example.net" || c.Validate() != nil {
+		t.Fatalf("%q %q %v", c.PublicURL, c.AgentURL, c.Validate())
 	}
 }
