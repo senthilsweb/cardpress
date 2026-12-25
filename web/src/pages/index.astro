@@ -11,20 +11,21 @@ const features = [
 ---
 <Base title="CardPress">
   <div class="flex min-h-screen flex-col" style="background-image: radial-gradient(1200px 500px at 50% -10%, var(--header-from), transparent 70%), radial-gradient(900px 400px at 100% 0%, var(--header-to), transparent 70%);">
-    <header class="mx-auto flex w-full max-w-5xl items-center gap-3 px-6 py-5">
+    <header class="mx-auto flex w-full max-w-5xl items-center gap-3 px-5 py-4 sm:px-6 sm:py-5">
       <Mark />
-      <span class="text-[22px] font-bold leading-none tracking-tight">CardPress</span>
+      <span class="whitespace-nowrap text-[22px] font-bold leading-none tracking-tight">CardPress</span>
       <span class="flex-1"></span>
       <a href="https://github.com/senthilsweb/cardpress" class="hidden text-sm text-muted-foreground hover:text-foreground sm:inline">GitHub</a>
-      <a id="sign-in" href={`${base}login/`} hidden class="rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium hover:bg-accent">Sign in</a>
-      <a href={editor} class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90">Open editor</a>
+      <a id="sign-in" href={`${base}login/`} hidden class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-lg border border-border bg-card px-4 text-sm font-medium hover:bg-accent sm:min-h-9">Sign in</a>
+      {/* a phone has room for one button: Sign in takes the place of this one, and the editor is a tap away below */}
+      <a id="open-editor" href={editor} class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90 sm:min-h-9">Open editor</a>
     </header>
 
     <main class="mx-auto flex w-full max-w-5xl flex-1 flex-col px-6">
       <section class="py-16 text-center sm:py-24">
         <h1 class="mx-auto max-w-3xl text-4xl font-bold leading-[1.08] tracking-tight sm:text-6xl">Write it. Design it. Post it.</h1>
         <p class="mx-auto mt-5 max-w-xl text-lg text-muted-foreground">An agent drafts, you approve. Open source and self-hosted.</p>
-        <div class="mt-8 flex items-center justify-center gap-3">
+        <div class="mx-auto mt-8 flex max-w-xs flex-col items-stretch justify-center gap-3 sm:max-w-none sm:flex-row sm:items-center">
           <a href={editor} class="rounded-lg bg-brand px-6 py-3 text-base font-medium text-on-brand shadow-sm hover:opacity-90">Open the editor</a>
           <a href="https://www.senthilsweb.com/cardpress/" class="rounded-lg border border-border bg-card px-6 py-3 text-base font-medium hover:bg-accent">Read the docs</a>
         </div>
@@ -55,7 +56,11 @@ const features = [
     const link = document.getElementById("sign-in") as HTMLAnchorElement | null;
     if (link) fetch(link.href.replace(/login\/$/, "api/v1/info"), { credentials: "same-origin" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((info) => { if (info?.accounts && !info.signedIn) link.hidden = false; })
+      .then((info) => {
+        if (!info?.accounts || info.signedIn) return;
+        link.hidden = false;
+        document.getElementById("open-editor")?.classList.add("max-sm:hidden");
+      })
       .catch(() => { /* the page works without it */ });
   </script>
 </Base>

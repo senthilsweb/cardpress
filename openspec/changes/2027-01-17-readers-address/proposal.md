@@ -1,6 +1,6 @@
 # A readers' address of its own
 
-**Status:** built. Not released.
+**Status:** released and deployed in `v0.12.1` (2026-12-24).
 
 ## Why
 Asked for by the owner on 2026-12-24: links in shared posts and the sitemap use `cardpress.senthilsweb.com`, one of two new domains.
