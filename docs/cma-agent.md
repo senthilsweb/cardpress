@@ -21,14 +21,17 @@ The agents are defined and deployed from a separate repository (agent files, wri
 ```
 CARDPRESS_AGENT=cma
 CARDPRESS_AGENT_MANIFEST=/path/to/manifest.json   # or an https address, or the JSON itself
-CARDPRESS_PUBLIC_URL=https://cards.example.com    # must match the manifest's MCP address
+CARDPRESS_PUBLIC_URL=https://cards.example.com    # must match the manifest's MCP address, unless the next line is set
+# CARDPRESS_AGENT_URL=https://app.example.net     # the address in the manifest, when readers use another one
 ANTHROPIC_API_KEY=...
 ANTHROPIC_WORKSPACE_ID=...                        # only for a key that covers several workspaces
 ```
 
 Optional: `CARDPRESS_AGENT_BUDGET_CENTS` (spend cap per conversation, default `200` = $2, `0` = none), `CARDPRESS_AGENT_MONTH_CENTS` (spend cap for every brand together in a calendar month, default none), `CARDPRESS_AGENT_USER_MONTH_CENTS` (spend cap for each person, default `1000` = $10, `0` = none) and `CARDPRESS_AGENT_TIMEOUT` (longest wait for one reply, default `12m`).
 
-The server speaks manifest version 9 (scored grading and files, below) and still accepts versions 5 to 8, so the server can be deployed before the agents. It refuses to start if the manifest's version is neither, if the manifest allows more than the server accepts, or if the manifest's MCP address is not `CARDPRESS_PUBLIC_URL` + `/mcp`, because the agents would then be writing to a different server.
+The server speaks manifest version 9 (scored grading and files, below) and still accepts versions 5 to 8, so the server can be deployed before the agents. It refuses to start if the manifest's version is neither, if the manifest allows more than the server accepts, or if the manifest's MCP address is not `CARDPRESS_AGENT_URL` + `/mcp` (`CARDPRESS_PUBLIC_URL` when that is not set), because the agents would then be writing to a different server.
+
+To give readers a new address later, change `CARDPRESS_PUBLIC_URL` and set `CARDPRESS_AGENT_URL` to the old one, in one step. The agents and the key each person's vault holds are tied to the address in the manifest, so it has to keep working.
 
 Releasing an update, and going back, is in [Release, back up and restore](release.md).
 

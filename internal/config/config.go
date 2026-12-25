@@ -39,6 +39,7 @@ type Config struct {
 	SiteName        string        // names the public site in titles and previews (CARDPRESS_SITE_NAME); empty uses the brand
 	Agent           string        // "off" (default) or "cma" (the Claude Managed Agents) (CARDPRESS_AGENT)
 	AgentManifest   string        // CARDPRESS_AGENT_MANIFEST: a file, an https address or the JSON
+	AgentURL        string        // the address the agents reach this server at (CARDPRESS_AGENT_URL); PublicURL unless set
 	AgentWorkspace  string        // ANTHROPIC_WORKSPACE_ID, for a key that can act on several
 	AgentBudget     int           // spend cap per conversation in US cents (CARDPRESS_AGENT_BUDGET_CENTS), default 200; 0 = none
 	AgentMonth      int           // spend cap for every brand together in a calendar month, in US cents (CARDPRESS_AGENT_MONTH_CENTS); 0 = none
@@ -202,6 +203,7 @@ func Load(args []string, getenv func(string) string) (Config, error) {
 	c.AdminEmail = strings.ToLower(env("CARDPRESS_ADMIN_EMAIL", ""))
 	c.ClientIPHeader = env("CARDPRESS_CLIENT_IP_HEADER", "")
 	c.PublicURL = strings.TrimRight(env("CARDPRESS_PUBLIC_URL", ""), "/")
+	c.AgentURL = strings.TrimRight(env("CARDPRESS_AGENT_URL", c.PublicURL), "/")
 	c.SiteName = env("CARDPRESS_SITE_NAME", "")
 	for _, o := range strings.Split(env("CARDPRESS_CORS_ORIGINS", ""), ",") {
 		if o = strings.TrimRight(strings.TrimSpace(o), "/"); o != "" {
@@ -226,10 +228,13 @@ func (c Config) Validate() error {
 	if c.DefaultRole != "editor" && c.DefaultRole != "writer" {
 		return fmt.Errorf("CARDPRESS_DEFAULT_ROLE must be editor or writer, got %q", c.DefaultRole)
 	}
-	if c.PublicURL != "" {
-		u, err := url.Parse(c.PublicURL)
+	for _, a := range [][2]string{{"CARDPRESS_PUBLIC_URL", c.PublicURL}, {"CARDPRESS_AGENT_URL", c.AgentURL}} {
+		if a[1] == "" {
+			continue
+		}
+		u, err := url.Parse(a[1])
 		if err != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http") || u.Path != "" || u.RawQuery != "" || u.Fragment != "" {
-			return errors.New("CARDPRESS_PUBLIC_URL must be an address with no path, such as https://example.com")
+			return errors.New(a[0] + " must be an address with no path, such as https://example.com")
 		}
 	}
 	if c.SecretKey != "" && len(c.SecretKey) < 32 {

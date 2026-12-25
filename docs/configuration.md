@@ -60,6 +60,7 @@ Credentials can also come from environment variables instead of the app; see [So
 |---|---|---|
 | `CARDPRESS_AGENT` | `off` | `off` or `cma` ([Claude Managed Agent](cma-agent.md)) |
 | `CARDPRESS_AGENT_MANIFEST` | | The agent manifest: a file, an https address or the JSON |
+| `CARDPRESS_AGENT_URL` | `CARDPRESS_PUBLIC_URL` | The address the agents reach this server at, with no path. It must match the manifest's MCP address |
 | `CARDPRESS_AGENT_BUDGET_CENTS` | `200` | Spend cap per conversation, in US cents; `0` = none |
 | `CARDPRESS_AGENT_MONTH_CENTS` | | Spend cap for every brand together in a calendar month, in US cents. A saved amount under Settings → AI Assistant → Overview replaces it |
 | `CARDPRESS_AGENT_USER_MONTH_CENTS` | `1000` | Spend cap for each person in a calendar month, in US cents, across their brands without a budget; `0` for none. A saved amount under Settings → AI Assistant → Overview replaces it |

@@ -1,6 +1,6 @@
 # Red Christmas designs
 
-**Status:** approved by the owner on 2026-12-24; being released. Follows `2027-01-15-christmas-new-year`.
+**Status:** released and deployed in `v0.12.0` (2026-12-24). Follows `2027-01-15-christmas-new-year`.
 
 ## Why
 Asked for by the owner on 2026-12-24, after `v0.11.0`: more Christmas backgrounds, and red ones.
